@@ -1,50 +1,35 @@
-<div align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://github-production-user-asset-6210df.s3.amazonaws.com/20504884/243138822-e25cbe43-91ce-4c90-9fbd-e0c6c9f9996c.png">
-        <img alt="RevitLookup" width="600" src="https://github-production-user-asset-6210df.s3.amazonaws.com/20504884/243138821-45a22919-4865-478e-8cfe-dc6288646d44.png">
-    </picture>
-</div>
+# LookGraph
 
-<div align="center">
-<a href="https://github.com/lookup-foundation/RevitLookup/releases/latest"><img src="https://img.shields.io/github/downloads/lookup-foundation/RevitLookup/total?style=for-the-badge&labelColor=0F192F&color=0B6591" alt="Badge"></a>
-<a href="https://github.com/lookup-foundation/RevitLookup/commits/develop"><img src="https://img.shields.io/github/last-commit/lookup-foundation/RevitLookup/develop?style=for-the-badge&labelColor=0F192F&color=0B6591" alt="Badge"></a>
-<a href="https://github.com/lookup-foundation/RevitLookup/releases/latest"><img src="https://img.shields.io/github/v/release/lookup-foundation/RevitLookup?style=for-the-badge&labelColor=0F192F&color=EBE6E1" alt="Badge"></a>
-<a href="https://winstall.app/apps?q=publisher:%22Lookup%20Foundation%22"><img src="https://img.shields.io/winget/v/LookupFoundation.RevitLookup.2027?style=for-the-badge&label=WinGet&labelColor=0F192F&color=EBE6E1" alt="Badge"></a>
-</div>
+Relationship graph for Autodesk® Revit®.
 
-Interactive Revit project database exploration tool to view and navigate BIM element parameters, properties and relationships.
+Right-click an element and see everything directly related to it: what it depends on, what depends on it, and what it is joined to. Each box names the Revit API member that reported the relation.
 
-Whether you are a seasoned professional or just starting out, the RevitLookup is an indispensable tool for anyone who works with Revit projects. Its ease of use and advanced features make it the perfect solution for exploring, analyzing and manipulating Revit databases.
+> **Status: early development.** There is no release yet. The add-in still uses the RevitLookup name and add-in ID, so it replaces an installed RevitLookup instead of running next to it.
 
-<br/>
-<div align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e291769a-e400-401c-aa23-052e083e5cfd">
-        <img alt="RevitLookup" src="https://github.com/user-attachments/assets/516e648a-18fe-43cc-98d5-393eb57adb01">
-    </picture>
-</div>
+## Open the graph
 
-## Installation
+- **Revit 2025 and later**: select one element, right-click it, choose **Relationship graph**.
+- **Earlier versions**: choose **Relationship graph** in the RevitLookup ribbon menu.
+- **RevitLookup window**: right-click an element, or press `F9`.
 
-- [WinGet](https://github.com/lookup-foundation/RevitLookup/wiki/versions#winget-recommended) — install and auto-update via Windows Package Manager.
-- [AppBundle](https://github.com/lookup-foundation/RevitLookup/wiki/versions#appbundle) — deploy as an Autodesk bundle without a system-wide installer.
-- [MSI installer](https://github.com/lookup-foundation/RevitLookup/releases/latest) — download the latest .msi from GitHub Releases and run the installer.
+See [Relationship graph](wiki/Relationship-graph.md) for how to read it.
 
-## Resources
+## Build
 
-- [Wiki](https://github.com/lookup-foundation/RevitLookup/wiki) — project documentation and usage guides.
-- [Releases](https://github.com/lookup-foundation/RevitLookup/releases) — download packages for all supported Revit versions.
-- [Changelog](CHANGELOG.md) — release history and what's new in each version.
-- [Discussions](https://github.com/lookup-foundation/RevitLookup/discussions) — questions, ideas, and community conversation.
-- [Issues](https://github.com/lookup-foundation/RevitLookup/issues) — bug reports and feature requests.
-- [Contributing](CONTRIBUTING.md) — build instructions, code style, and contribution guidelines.
+```shell
+git clone --recurse-submodules https://github.com/AhmedGameel12/LookGraph.git
+cd LookGraph
+dotnet build source/RevitLookup/RevitLookup.csproj -c Release.R27
+```
 
-## Sponsors
+`R27` targets Revit 2027. Use `R21` to `R26` for earlier versions. The required .NET SDK version is in [global.json](global.json).
 
-<a href="https://kinship.io/"><img src="https://github.com/user-attachments/assets/b0d772fd-db50-4dd3-81ae-3c19df69dbb5" align="right" width="340" alt="Kinship" /></a>
-**[Kinship](https://kinship.io/)** provides cloud services and digital technologies that improve user experience and development quality of RevitLookup.
+## Credits
 
-<br clear="right"/>
+LookGraph is a modified version of [RevitLookup](https://github.com/lookup-foundation/RevitLookup) by the Lookup Foundation and contributors, and keeps its full history. Everything except the relationship graph is their work. LookGraph is not an official RevitLookup release, so please report LookGraph problems here and not in their repository.
 
-<a href="https://jetbrains.com/"><img src="https://user-images.githubusercontent.com/20504884/217069735-6cb06fda-f07a-4bee-a92d-ad4dbc0ab428.png" align="right" width="340" alt="JetBrains" /></a>
-**[JetBrains](https://jetbrains.com)** provides licenses for [Rider](https://jetbrains.com/rider), [dotUltimate](https://www.jetbrains.com/dotnet/), and [Qodana](https://www.jetbrains.com/qodana/) that make open-source development a real pleasure.
+## License
+
+[MIT](LICENSE.md). Copyright (c) Lookup Foundation and Contributors.
+
+Autodesk and Revit are registered trademarks or trademarks of Autodesk, Inc., and/or its subsidiaries and/or affiliates in the USA and/or other countries. LookGraph is not affiliated with or endorsed by Autodesk.
