@@ -66,10 +66,12 @@ public sealed partial class RevitRibbonService(ISettingsService settingsService)
         if (settingsService.ApplicationSettings.UseModifyTab)
         {
             var modifyPanel = application.CreatePanel("LookGraph", "Modify");
-            modifyPanel.AddPushButton<DecomposeSelectionCommand>("\u00a0Snoop\u00a0\nSelection")
-                .TryAddShortcuts("SS")
-                .SetImage("/LookGraph;component/Resources/Images/RibbonIcon16.png")
-                .SetLargeImage("/LookGraph;component/Resources/Images/RibbonIcon32.png");
+            var selectionButton = modifyPanel.AddPushButton<DecomposeSelectionCommand>("\u00a0Snoop\u00a0\nSelection");
+            selectionButton.SetImage("/LookGraph;component/Resources/Images/RibbonIcon16.png");
+            selectionButton.SetLargeImage("/LookGraph;component/Resources/Images/RibbonIcon32.png");
+
+            // An installed RevitLookup owns the same shortcut
+            selectionButton.TryAddShortcuts("SS");
 
             _createdPanels.Add(modifyPanel);
         }
