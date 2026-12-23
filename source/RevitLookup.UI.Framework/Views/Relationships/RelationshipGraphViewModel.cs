@@ -181,10 +181,24 @@ public sealed partial class RelationshipGraphViewModel(
     [RelayCommand(CanExecute = nameof(HasElements))]
     private void Copy(RelationshipBox? box)
     {
+        CopyText(Describe(box)!, "Copied", "Paste the elements into Autodesk Assistant or another AI chat");
+    }
+
+    /// <summary>
+    ///     Copies the description that another window refused to accept, so that it can be pasted there.
+    /// </summary>
+    /// <param name="description">The description of the dragged elements.</param>
+    public void CopyAfterRefusedDrop(string description)
+    {
+        CopyText(description, "Copied instead", "That window does not accept dragged text. Click its message field and press Ctrl+V");
+    }
+
+    private void CopyText(string text, string title, string message)
+    {
         try
         {
-            Clipboard.SetDataObject(Describe(box)!);
-            notificationService.ShowSuccess("Copied", "Paste the elements into Autodesk Assistant or another AI chat");
+            Clipboard.SetDataObject(text);
+            notificationService.ShowSuccess(title, message);
         }
         catch (Exception exception)
         {

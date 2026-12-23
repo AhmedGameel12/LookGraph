@@ -12,10 +12,12 @@
 // THERE IS NO GUARANTEE THAT THE OPERATION OF THE PROGRAM WILL BE
 // UNINTERRUPTED OR ERROR FREE.
 
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using RevitLookup.Abstractions.Presentation;
 using Wpf.Ui.Abstractions.Controls;
@@ -88,8 +90,25 @@ public sealed partial class RelationshipGraphPage : INavigableView<RelationshipG
 
         try
         {
-            // Plain text is what every chat accepts
-            DragDrop.DoDragDrop(element, new DataObject(DataFormats.UnicodeText, description), DragDropEffects.Copy);
+            var isReleased = false;
+            QueryContinueDragEventHandler onQueryContinueDrag = (_, queryArgs) => isReleased = !queryArgs.EscapePressed;
+
+            element.QueryContinueDrag += onQueryContinueDrag;
+            DragDropEffects result;
+            try
+            {
+                // Plain text is what every chat accepts. Some targets take only a move, and nothing is removed here
+                result = DragDrop.DoDragDrop(element, new DataObject(DataFormats.UnicodeText, description), DragDropEffects.Copy | DragDropEffects.Move);
+            }
+            finally
+            {
+                element.QueryContinueDrag -= onQueryContinueDrag;
+            }
+
+            if (result == DragDropEffects.None && isReleased && !IsCursorOverOwnWindow())
+            {
+                ViewModel.CopyAfterRefusedDrop(description);
+            }
         }
         catch (Exception exception)
         {
@@ -119,6 +138,34 @@ public sealed partial class RelationshipGraphPage : INavigableView<RelationshipG
 
         args.Handled = true;
         ActivateBox(sender);
+    }
+
+    private bool IsCursorOverOwnWindow()
+    {
+        if (!GetCursorPos(out var point) || PresentationSource.FromVisual(this) is not HwndSource source)
+        {
+            return false;
+        }
+
+        const uint rootAncestor = 2;
+        return GetAncestor(WindowFromPoint(point), rootAncestor) == source.Handle;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetCursorPos(out NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr window, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly struct NativePoint
+    {
+        private readonly int _x;
+        private readonly int _y;
     }
 
     private static bool IsInsideButton(object source)

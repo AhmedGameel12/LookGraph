@@ -29,7 +29,8 @@ An expanded group lists the first 30 elements. **Snoop** lists all of them.
 
 ## Ask an AI assistant about an element
 
-Drag a box into the message field of Autodesk Assistant, or select the box and choose **Copy for AI**. The text names the elements by id, so the assistant can find them:
+Drag a box into the message field of Autodesk Assistant, or select the box and choose **Copy for AI**. The text names the elements by id, so the assistant can find them.
+If the window refuses the drag, LookGraph copies the text: click the message field and press `Ctrl+V`.
 
 - The central box describes the element with everything directly related to it.
 - Any other box describes its elements and their relation to the central element.
