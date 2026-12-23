@@ -6,11 +6,11 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: Please make sure to [search for existing issues](https://github.com/lookup-foundation/RevitLookup/issues?q=) before filing a new one!
+      value: Please make sure to [search for existing issues](https://github.com/AhmedGameel12/LookGraph/issues?q=) before filing a new one! Report LookGraph problems here, not in the RevitLookup repository.
   - type: input
     attributes:
-      label: RevitLookup version
-      placeholder: 2025.0.0
+      label: LookGraph version
+      placeholder: 2027.0.1
       description: Look at system Setting or About page
     validations:
       required: true

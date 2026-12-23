@@ -1,16 +1,18 @@
-# Contributing to RevitLookup
+# Contributing to LookGraph
 
 Thanks for taking the time to contribute. This guide covers issues and pull requests. For the architecture, conventions, and release process, see the project guidelines in [AGENTS.md](AGENTS.md).
 
-## Maintainers
+## Maintainer
 
-| Maintainer                                                                                                                 | Period         |
-|----------------------------------------------------------------------------------------------------------------------------|----------------|
-| <img src="https://github.com/Nice3point.png" width="20"/> [Nice3point](https://github.com/Nice3point)                      | 2022 - present |
-| <img src="https://github.com/jeremytammik.png" width="20"/> [Jeremy Tammik](https://github.com/jeremytammik)               | 2008 - 2022    |
-| <img src="https://github.com/identicons/jimawe.png" width="20"/> [Jim Awe](https://www.linkedin.com/in/james-awe-4630a94/) | 2005 - 2008    |
+[Ahmed Gameel](https://github.com/AhmedGameel12) maintains LookGraph. Planning a significant change? Open an issue before you open a pull request.
 
-Planning a significant change? Check in with the current maintainer before you open a pull request.
+LookGraph is a modified version of [RevitLookup](https://github.com/lookup-foundation/RevitLookup). Its maintainers do not support LookGraph, so please do not send them LookGraph questions. RevitLookup was created and maintained by:
+
+| Maintainer                                               | Period         |
+|----------------------------------------------------------|----------------|
+| [Nice3point](https://github.com/Nice3point)              | 2022 - present |
+| [Jeremy Tammik](https://github.com/jeremytammik)         | 2008 - 2022    |
+| [Jim Awe](https://www.linkedin.com/in/james-awe-4630a94/) | 2005 - 2008    |
 
 ## Table of contents
 
