@@ -6,7 +6,17 @@ Relationship graph for Autodesk® Revit®.
 
 Right-click an element and see everything directly related to it: what it depends on, what depends on it, and what it is joined to. Each box names the Revit API member that reported the relation.
 
-> **Status: early development.** There is no release yet.
+![The relationship graph of a wall](brand/screenshots/relationship-graph.png)
+
+> **Early version.** Tested on Revit 2027. The code also builds for Revit 2021 to 2026, but nobody has tested it there yet.
+
+## Install
+
+1. Close Revit.
+2. Download `LookGraph-2027.0.1-SingleUser.msi` from [Releases](https://github.com/AhmedGameel12/LookGraph/releases) and run it. `MultiUser` installs for everyone on the computer and needs administrator rights.
+3. Start Revit 2027 and choose **Always Load**.
+
+Windows may warn about an unknown publisher, because the installer is not signed.
 
 ## Open the graph
 
@@ -15,6 +25,14 @@ Right-click an element and see everything directly related to it: what it depend
 - **LookGraph window**: right-click an element, or press `F9`.
 
 See [Relationship graph](wiki/Relationship-graph.md) for how to read it.
+
+## Ask Autodesk Assistant about an element
+
+Drag a box from the graph into the message field of Autodesk Assistant. LookGraph attaches a text file with the element IDs and relations, so you can ask about the elements or request a change. **Copy for AI** gives the same text for any other chat.
+
+![Autodesk Assistant offers to edit three walls and asks for confirmation](brand/screenshots/autodesk-assistant.png)
+
+The assistant makes the change, not the graph. The names and IDs of the elements are sent to the assistant you drop them into.
 
 ## LookGraph and RevitLookup together
 

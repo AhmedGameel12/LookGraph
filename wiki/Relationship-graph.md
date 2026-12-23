@@ -35,6 +35,6 @@ If the window refuses the drag, LookGraph copies the text: click the message fie
 - The central box describes the element with everything directly related to it.
 - Any other box describes its elements and their relation to the central element.
 
-LookGraph never changes the model. Any change is made by the assistant, so review it before you accept it.
+Dragging or copying never changes the model. The assistant makes any change, so review it before you accept it.
 
 The graph covers one level around the element. It does not list the views and sheets that show it, and it does not predict what a deletion changes.
