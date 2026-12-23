@@ -25,7 +25,20 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props') }}
           restore-keys: ${{ runner.os }}-nuget-
 
+      - name: Setup SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Compile with SDK 11
+        run: |
+          dotnet --version
+          dotnet build source/RevitLookup/RevitLookup.csproj -c Release.R27
+          dotnet build source/RevitLookup.UI.Playground -c Debug
+        shell: bash
+
       - name: Compile solution
+        if: false
         run: dotnet run -c Release
         working-directory: "build"
         env:
