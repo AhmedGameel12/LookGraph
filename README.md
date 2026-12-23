@@ -22,7 +22,7 @@ cd LookGraph
 dotnet build source/RevitLookup/RevitLookup.csproj -c Release.R27
 ```
 
-`R27` targets Revit 2027. Use `R21` to `R26` for earlier versions. The required .NET SDK version is in [global.json](global.json).
+`R27` targets Revit 2027. Use `R21` to `R26` for earlier versions. Requires .NET SDK 10 or later.
 
 ## Credits
 
