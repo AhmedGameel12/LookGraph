@@ -44,7 +44,7 @@ public sealed class CompileProjectModule(IOptions<BuildOptions> buildOptions, IH
 
         return await context.DotNet().Build(new DotNetBuildOptions
         {
-            ProjectSolution = Projects.RevitLookup.FullName,
+            ProjectSolution = Projects.LookGraph.FullName,
             Configuration = configuration,
             Properties = new List<KeyValue>
             {

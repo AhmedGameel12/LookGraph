@@ -27,7 +27,7 @@ public static class RevitLoggingRegistration
                 ["Logging:RevitJournal:LogLevel:Default"] = nameof(LogLevel.Error)
             });
 
-            builder.Logging.AddRevitJournal(RevitApiContext.Application, options => options.ApplicationName = nameof(RevitLookup));
+            builder.Logging.AddRevitJournal(RevitApiContext.Application, options => options.ApplicationName = "LookGraph");
 
             PresentationTraceSources.ResourceDictionarySource.Switch.Level = SourceLevels.Critical;
 

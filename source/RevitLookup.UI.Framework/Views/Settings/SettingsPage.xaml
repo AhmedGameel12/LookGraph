@@ -142,7 +142,7 @@
                             Appearance="Secondary"
                             FontTypography="Caption"
                             TextTrimming="CharacterEllipsis"
-                            Text="Integrate the RevitLookup panel into the Modify tab" />
+                            Text="Integrate the LookGraph panel into the Modify tab" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch

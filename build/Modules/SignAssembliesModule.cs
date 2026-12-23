@@ -43,7 +43,7 @@ public sealed partial class SignAssembliesModule(IOptions<SigningOptions> signin
 
     protected override async Task<CommandResult?> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
     {
-        var targetProject = new File(Projects.RevitLookup.FullName);
+        var targetProject = new File(Projects.LookGraph.FullName);
 
         var targetFiles = targetProject.Folder!
             .GetFolder("bin")

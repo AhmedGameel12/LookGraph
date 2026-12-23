@@ -23,7 +23,7 @@
     <Grid>
         <ui:TitleBar
             x:Name="TitleBar"
-            Title="RevitLookup"
+            Title="LookGraph"
             Height="42"
             Padding="13 4" />
 

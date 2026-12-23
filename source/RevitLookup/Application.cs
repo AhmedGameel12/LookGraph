@@ -44,13 +44,13 @@ public partial class Application : AsyncExternalApplication
     }
 
     /// <summary>
-    ///     Adds RevitLookup commands to the right-click menu of the Revit drawing area.
+    ///     Adds LookGraph commands to the right-click menu of the Revit drawing area.
     /// </summary>
     /// <remarks>Revit exposes this menu to add-ins since 2025. Earlier versions open the graph from the ribbon.</remarks>
     private void RegisterContextMenu()
     {
 #if REVIT2025_OR_GREATER
-        Application.ConfigureContextMenu("RevitLookup", static menu => menu
+        Application.ConfigureContextMenu("LookGraph", static menu => menu
             .AddMenuItem<ShowRelationshipsCommand>("Relationship graph")
             .SetAvailabilityController<CommandSingleSelectionController>());
 #endif

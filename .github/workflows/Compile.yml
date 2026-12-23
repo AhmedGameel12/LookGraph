@@ -30,3 +30,17 @@ jobs:
         working-directory: "build"
         env:
           DOTNET_ENVIRONMENT: ${{ github.ref_name == 'main' && 'Production' || 'Development' }}
+
+      - name: Compile Playground
+        run: dotnet build source/RevitLookup.UI.Playground -c Debug
+
+      - name: Check deployed add-in
+        shell: pwsh
+        run: |
+          $addins = "$env:APPDATA\Autodesk\Revit\Addins"
+          Get-ChildItem $addins -Recurse -Depth 1 | ForEach-Object { $_.FullName }
+          foreach ($year in 2021..2027) {
+            foreach ($file in "LookGraph.addin", "LookGraph\LookGraph.dll") {
+              if (-not (Test-Path "$addins\$year\$file")) { throw "Missing $year\$file" }
+            }
+          }

@@ -139,13 +139,13 @@ public sealed partial class HostBackgroundService(
         settingsService.LoadSettings();
     }
 
-    [LoggerMessage(LogLevel.Information, "RevitLookup {Version} is available to download")]
+    [LoggerMessage(LogLevel.Information, "LookGraph {Version} is available to download")]
     private static partial void LogUpdateAvailable(ILogger<HostBackgroundService> logger, string? version);
 
     [LoggerMessage(LogLevel.Error, "Update service error")]
     private static partial void LogUpdateServiceError(ILogger<HostBackgroundService> logger, Exception exception);
 
-    [LoggerMessage(LogLevel.Information, "Installing RevitLookup {Version} version")]
+    [LoggerMessage(LogLevel.Information, "Installing LookGraph {Version} version")]
     private static partial void LogInstallingVersion(ILogger<HostBackgroundService> logger, string? version);
 
     [LoggerMessage(LogLevel.Error, "Theme initialization error")]

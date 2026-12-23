@@ -60,7 +60,7 @@ public abstract partial class DirectContext3DServer : IDirectContext3DServer
     /// <inheritdoc />
     public string GetVendorId()
     {
-        return "RevitLookup";
+        return "LookGraph";
     }
 
     /// <inheritdoc />

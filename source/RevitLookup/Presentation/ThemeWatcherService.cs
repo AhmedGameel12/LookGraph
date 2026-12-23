@@ -42,7 +42,7 @@ public sealed partial class ThemeWatcherService(ISettingsService settingsService
     {
         UiApplication.Current.Resources = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/RevitLookup;component/Views/Styles/App.Resources.xaml", UriKind.Absolute)
+            Source = new Uri("pack://application:,,,/LookGraph;component/Views/Styles/App.Resources.xaml", UriKind.Absolute)
         };
 
         ApplicationThemeManager.Changed += OnApplicationThemeManagerChanged;

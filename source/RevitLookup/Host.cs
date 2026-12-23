@@ -42,6 +42,7 @@ public static class Host
         {
             ContentRootPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),
             DisableDefaults = true,
+            ApplicationName = "LookGraph",
 #if ENVIRONMENT_PRODUCTION
             EnvironmentName = Environments.Production
 #else

@@ -4,22 +4,26 @@ Relationship graph for Autodesk® Revit®.
 
 Right-click an element and see everything directly related to it: what it depends on, what depends on it, and what it is joined to. Each box names the Revit API member that reported the relation.
 
-> **Status: early development.** There is no release yet. The add-in still uses the RevitLookup name and add-in ID, so it replaces an installed RevitLookup instead of running next to it.
+> **Status: early development.** There is no release yet.
 
 ## Open the graph
 
 - **Revit 2025 and later**: select one element, right-click it, choose **Relationship graph**.
-- **Earlier versions**: choose **Relationship graph** in the RevitLookup ribbon menu.
-- **RevitLookup window**: right-click an element, or press `F9`.
+- **Earlier versions**: choose **Relationship graph** in the LookGraph ribbon menu.
+- **LookGraph window**: right-click an element, or press `F9`.
 
 See [Relationship graph](wiki/Relationship-graph.md) for how to read it.
+
+## LookGraph and RevitLookup together
+
+LookGraph has its own name, add-in ID, and settings. In Revit 2027, each add-in runs in its own context, so both can be installed. In Revit 2026 and earlier they share libraries, so install only one of them.
 
 ## Build
 
 ```shell
 git clone --recurse-submodules https://github.com/AhmedGameel12/LookGraph.git
 cd LookGraph
-dotnet build source/RevitLookup/RevitLookup.csproj -c Release.R27
+dotnet build source/RevitLookup/LookGraph.csproj -c Release.R27
 ```
 
 `R27` targets Revit 2027. Use `R21` to `R26` for earlier versions. Requires .NET SDK 10 or later.

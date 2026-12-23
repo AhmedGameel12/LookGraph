@@ -6,9 +6,15 @@
 
 See an element together with everything directly related to it: what it depends on, what it affects, and what it is joined to.
 
-- Right-click an element in the drawing area (Revit 2025 and later) or in the RevitLookup tree and choose **Relationship graph** (`F9`).
-- In earlier Revit versions, use **Relationship graph** in the RevitLookup ribbon menu.
+- Right-click an element in the drawing area (Revit 2025 and later) or in the LookGraph tree and choose **Relationship graph** (`F9`).
+- In earlier Revit versions, use **Relationship graph** in the LookGraph ribbon menu.
 - Every box names the Revit API member that reported the relation.
+- Model elements come first, then views, then annotations. Elements Revit keeps for itself are grouped last.
+
+## LookGraph
+
+- LookGraph has its own name, add-in ID, settings, and update source.
+- Updated `System.Text.Json` to 10.0.16 to fix two high severity vulnerabilities.
 
 # **2027.0.4**
 

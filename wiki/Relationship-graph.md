@@ -3,8 +3,8 @@ The relationship graph draws an element together with everything directly relate
 ## Open the graph
 
 - **Drawing area, Revit 2025 and later**: select one element, right-click it, choose **Relationship graph**.
-- **Any Revit version**: choose **Relationship graph** in the RevitLookup ribbon menu. Without a selection, Revit asks you to pick an element.
-- **RevitLookup window**: right-click an element, choose **Relationship graph**, or press `F9`.
+- **Any Revit version**: choose **Relationship graph** in the LookGraph ribbon menu. Without a selection, Revit asks you to pick an element.
+- **LookGraph window**: right-click an element, choose **Relationship graph**, or press `F9`.
 
 ## Read the graph
 
@@ -15,6 +15,7 @@ The relationship graph draws an element together with everything directly relate
 | Right        | What depends on the element: inserts, tags, dimensions      |
 
 An element reported by several API members appears once, under the most specific relation.
+What the element affects is ordered: model elements, views, annotations. Elements Revit keeps for itself are grouped last as **Internal elements**.
 An expanded group lists the first 30 elements. **Snoop** lists all of them.
 
 ## Actions

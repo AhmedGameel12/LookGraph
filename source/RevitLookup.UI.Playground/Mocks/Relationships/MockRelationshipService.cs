@@ -30,13 +30,14 @@ public sealed class MockRelationshipService(INotificationService notificationSer
 
     private static readonly RelationshipLink[] Links =
     [
+        .. CreateLinks(CreateNodes("Element", "Element", 345601, 3, RelationshipNodeKind.Internal), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects),
         new(WallType, "Type", "Element.GetTypeId", RelationshipDirection.DependsOn),
         new(Level, "Level", "Element.LevelId", RelationshipDirection.DependsOn),
         .. CreateLinks(CreateNodes("Generic - 200mm", "Walls", 345131, 2), "Joined at end", "LocationCurve.ElementsAtJoin", RelationshipDirection.Mutual),
         .. CreateLinks(Doors, "Insert", "HostObject.FindInserts", RelationshipDirection.Affects),
         .. CreateLinks(CreateNodes("Fixed", "Windows", 345301, 2), "Insert", "HostObject.FindInserts", RelationshipDirection.Affects),
-        .. CreateLinks(CreateNodes("Door Tag", "Door Tags", 345401, 48), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects),
-        .. CreateLinks(CreateNodes("Linear", "Dimensions", 345501, 2), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects)
+        .. CreateLinks(CreateNodes("Door Tag", "Door Tags", 345401, 48, RelationshipNodeKind.Annotation), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects),
+        .. CreateLinks(CreateNodes("Linear", "Dimensions", 345501, 2, RelationshipNodeKind.Annotation), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects)
     ];
 
     /// <summary>
@@ -82,13 +83,13 @@ public sealed class MockRelationshipService(INotificationService notificationSer
         return nodes.Select(node => new RelationshipLink(node, relation, apiSource, direction));
     }
 
-    private static RelationshipNode[] CreateNodes(string title, string category, int firstId, int count)
+    private static RelationshipNode[] CreateNodes(string title, string category, int firstId, int count, RelationshipNodeKind kind = RelationshipNodeKind.Model)
     {
-        return Enumerable.Range(firstId, count).Select(id => CreateNode(title, category, id)).ToArray();
+        return Enumerable.Range(firstId, count).Select(id => CreateNode(title, category, id, kind)).ToArray();
     }
 
-    private static RelationshipNode CreateNode(string title, string category, int id)
+    private static RelationshipNode CreateNode(string title, string category, int id, RelationshipNodeKind kind = RelationshipNodeKind.Model)
     {
-        return new RelationshipNode($"{category} {id}", id.ToString(), title, category, id.ToString());
+        return new RelationshipNode($"{category} {id}", id.ToString(), title, category, id.ToString(), kind);
     }
 }

@@ -35,7 +35,7 @@ public sealed class CreateInstallerModule(IOptions<BuildOptions> buildOptions, I
 
     protected override async Task ExecuteModuleAsync(IModuleContext context, CancellationToken cancellationToken)
     {
-        var wixTarget = new File(Projects.RevitLookup.FullName);
+        var wixTarget = new File(Projects.LookGraph.FullName);
         var wixInstaller = new File(Projects.Installer.FullName);
         var wixToolFolder = await InstallWixAsync(context, cancellationToken);
 

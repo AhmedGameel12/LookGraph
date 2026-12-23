@@ -60,6 +60,6 @@ It runs in two hosts from one shared codebase: the production add-in inside `Rev
 
 ## Build and verify
 
-* Build: `dotnet build --project source/RevitLookup/RevitLookup.csproj -c Release.R##`, where the `R##` suffix is the Revit year (`R27` targets Revit 2027).
+* Build: `dotnet build --project source/RevitLookup/LookGraph.csproj -c Release.R##`, where the `R##` suffix is the Revit year (`R27` targets Revit 2027).
 * Build the Playground: `dotnet run --project source/RevitLookup.UI.Playground -c Debug`.
 * Test: `dotnet test -c Release.R##`; requires a matching licensed Revit installation.

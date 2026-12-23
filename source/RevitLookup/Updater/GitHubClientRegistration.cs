@@ -19,7 +19,7 @@ public static class GitHubClientRegistration
         /// <returns>The <see cref="TBuilder" /> for chaining.</returns>
         public TBuilder AddGitHubClient()
         {
-            builder.Services.AddHttpClient("GitHubSource", client => client.BaseAddress = new Uri("https://api.github.com/repos/lookup-foundation/RevitLookup/"));
+            builder.Services.AddHttpClient("GitHubSource", client => client.BaseAddress = new Uri("https://api.github.com/repos/AhmedGameel12/LookGraph/"));
 
             builder.Services.ConfigureHttpClientDefaults(clientBuilder => clientBuilder.RemoveAllLoggers());
             builder.Services.RemoveAll<IHttpMessageHandlerBuilderFilter>();

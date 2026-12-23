@@ -187,6 +187,19 @@ public sealed class RelationshipCollector
         var id = element.Id.ToString();
         var name = element.Name;
 
-        return new RelationshipNode(element, element.UniqueId, string.IsNullOrEmpty(name) ? $"{category} {id}" : name, category, id);
+        return new RelationshipNode(element, element.UniqueId, string.IsNullOrEmpty(name) ? $"{category} {id}" : name, category, id, GetKind(element));
+    }
+
+    private static RelationshipNodeKind GetKind(Element element)
+    {
+        return element switch
+        {
+            View or Viewport => RelationshipNodeKind.View,
+            SunAndShadowSettings => RelationshipNodeKind.Internal,
+            { Category: null } => RelationshipNodeKind.Internal,
+            { Category.CategoryType: CategoryType.Model } => RelationshipNodeKind.Model,
+            { Category.CategoryType: CategoryType.Annotation } => RelationshipNodeKind.Annotation,
+            _ => RelationshipNodeKind.Other
+        };
     }
 }

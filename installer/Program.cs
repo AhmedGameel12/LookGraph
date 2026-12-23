@@ -22,8 +22,8 @@ var project = new Project
     BannerImage = @"installer\Resources\Icons\BannerImage.png",
     ControlPanelInfo =
     {
-        Manufacturer = "Lookup Foundation",
-        HelpLink = "https://github.com/lookup-foundation/RevitLookup/issues",
+        Manufacturer = "Ahmed Gameel",
+        HelpLink = "https://github.com/AhmedGameel12/LookGraph/issues",
         ProductIcon = @"installer\Resources\Icons\ShellIcon.ico"
     }
 };

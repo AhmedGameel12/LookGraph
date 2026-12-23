@@ -85,7 +85,7 @@
         <PackageVersion Include="Shouldly" Version="4.3.0"/>
 
         <!-- System dependencies -->
-        <PackageVersion Include="System.Text.Json" Version="10.0.12"/>
+        <PackageVersion Include="System.Text.Json" Version="10.0.16"/>
     </ItemGroup>
 
     <!-- Development dependencies -->

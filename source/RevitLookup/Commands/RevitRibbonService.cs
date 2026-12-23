@@ -40,10 +40,10 @@ public sealed partial class RevitRibbonService(ISettingsService settingsService)
     private void CreatePanels(UIApplication uiApplication)
     {
         var application = uiApplication.AsControlledApplication();
-        var addinsPanel = application.CreatePanel("Revit Lookup");
-        var pullButton = addinsPanel.AddPullDownButton("RevitLookupButton", "RevitLookup");
-        pullButton.SetImage("/RevitLookup;component/Resources/Images/RibbonIcon16.png");
-        pullButton.SetLargeImage("/RevitLookup;component/Resources/Images/RibbonIcon32.png");
+        var addinsPanel = application.CreatePanel("LookGraph");
+        var pullButton = addinsPanel.AddPullDownButton("LookGraphButton", "LookGraph");
+        pullButton.SetImage("/LookGraph;component/Resources/Images/RibbonIcon16.png");
+        pullButton.SetLargeImage("/LookGraph;component/Resources/Images/RibbonIcon32.png");
 
         pullButton.AddPushButton<ShowDashboardCommand>("Dashboard").SetAvailabilityController<CommandAlwaysAvailableController>();
 
@@ -65,11 +65,11 @@ public sealed partial class RevitRibbonService(ISettingsService settingsService)
 
         if (settingsService.ApplicationSettings.UseModifyTab)
         {
-            var modifyPanel = application.CreatePanel("Revit Lookup", "Modify");
+            var modifyPanel = application.CreatePanel("LookGraph", "Modify");
             modifyPanel.AddPushButton<DecomposeSelectionCommand>("\u00a0Snoop\u00a0\nSelection")
-                .AddShortcuts("SS")
-                .SetImage("/RevitLookup;component/Resources/Images/RibbonIcon16.png")
-                .SetLargeImage("/RevitLookup;component/Resources/Images/RibbonIcon32.png");
+                .TryAddShortcuts("SS")
+                .SetImage("/LookGraph;component/Resources/Images/RibbonIcon16.png")
+                .SetLargeImage("/LookGraph;component/Resources/Images/RibbonIcon32.png");
 
             _createdPanels.Add(modifyPanel);
         }

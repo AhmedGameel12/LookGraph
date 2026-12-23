@@ -189,7 +189,7 @@ public sealed class SoftwareUpdateService(
     private async Task<List<GitHubResponse>> FetchGithubRepositoryAsync()
     {
         var httpClient = httpFactory.CreateClient("GitHubSource");
-        httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "RevitLookup");
+        httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "LookGraph");
 
         var releasesJson = await httpClient.GetStringAsync("releases");
         var responses = JsonSerializer.Deserialize<List<GitHubResponse>>(releasesJson);

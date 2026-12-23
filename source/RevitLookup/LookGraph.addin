@@ -1,0 +1,14 @@
+<RevitAddIns>
+    <AddIn Type="Application">
+        <Name>LookGraph</Name>
+        <Assembly>LookGraph\LookGraph.dll</Assembly>
+        <FullClassName>RevitLookup.Application</FullClassName>
+        <AddInId>FE91F780-162C-4F8B-A184-77D4F8B3E28C</AddInId>
+        <VendorId>AhmedGameel</VendorId>
+        <VendorDescription>Ahmed Gameel, https://github.com/AhmedGameel12/LookGraph</VendorDescription>
+    </AddIn>
+    <ManifestSettings>
+        <UseRevitContext>False</UseRevitContext>
+        <ContextName>LookGraph</ContextName>
+    </ManifestSettings>
+</RevitAddIns>

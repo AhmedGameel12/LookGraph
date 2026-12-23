@@ -36,6 +36,34 @@ public sealed class RelationshipGraphTests
     }
 
     [Test]
+    public async Task Create_MixedKinds_ListsModelFirstAndInternalLast()
+    {
+        // Arrange
+        RelationshipLink[] links =
+        [
+            CreateDependent("a", "Element", RelationshipNodeKind.Internal),
+            CreateDependent("b", "Tags", RelationshipNodeKind.Annotation),
+            CreateDependent("c", "Views", RelationshipNodeKind.View),
+            CreateDependent("d", "Sun Path", RelationshipNodeKind.Internal),
+            CreateDependent("e", "Walls", RelationshipNodeKind.Model)
+        ];
+
+        // Act
+        var graph = RelationshipGraph.Create(Root, links);
+
+        // Assert
+        var categories = string.Join(", ", graph.Groups.Select(group => group.Category));
+        await Assert.That(categories).IsEqualTo("Walls, Views, Tags, Internal elements");
+        await Assert.That(graph.Groups[3].Nodes.Count).IsEqualTo(2);
+        return;
+
+        static RelationshipLink CreateDependent(string key, string category, RelationshipNodeKind kind)
+        {
+            return new RelationshipLink(new RelationshipNode(key, key, key, category, key, kind), "Dependent", "GetDependentElements", RelationshipDirection.Affects);
+        }
+    }
+
+    [Test]
     public async Task Arrange_LargeExpandedGroup_LimitsChildrenAndReportsRest()
     {
         // Arrange

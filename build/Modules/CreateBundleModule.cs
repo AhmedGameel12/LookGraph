@@ -29,7 +29,7 @@ public sealed partial class CreateBundleModule(IOptions<BuildOptions> buildOptio
         var versioningResult = await context.GetModule<ResolveVersioningModule>();
         var versioning = versioningResult.ValueOrDefault!;
 
-        var bundleTarget = new File(Projects.RevitLookup.FullName);
+        var bundleTarget = new File(Projects.LookGraph.FullName);
         var targetDirectories = bundleTarget.Folder!
             .GetFolder("bin")
             .GetFolders(folder => folder.Name == "publish")
