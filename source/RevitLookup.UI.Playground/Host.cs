@@ -4,12 +4,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RevitLookup.Abstractions.Decomposition;
 using RevitLookup.Abstractions.Presentation;
+using RevitLookup.Abstractions.Relationships;
 using RevitLookup.Abstractions.Settings;
 using RevitLookup.Abstractions.Updater;
 using RevitLookup.ServiceDefaults;
 using RevitLookup.UI.Framework.Presentation;
+using RevitLookup.UI.Framework.Views.Relationships;
 using RevitLookup.UI.Playground.Mocks.Decomposition;
 using RevitLookup.UI.Playground.Mocks.Presentation;
+using RevitLookup.UI.Playground.Mocks.Relationships;
 using RevitLookup.UI.Playground.Mocks.Settings;
 using RevitLookup.UI.Playground.Mocks.Updater;
 using RevitLookup.UI.Playground.ViewModels;
@@ -60,6 +63,10 @@ public static class Host
         builder.Services.AddScoped<IDecompositionService, MockDecompositionService>();
         builder.Services.AddScoped<IVisualDecompositionService, MockVisualDecompositionService>();
         builder.Services.AddScoped<IDecompositionSearchService, MockDecompositionSearchService>();
+
+        //Relationships
+        builder.Services.AddScoped<IRelationshipService, MockRelationshipService>();
+        builder.Services.AddScoped<RelationshipGraphViewModel>();
 
         //Settings
         builder.Services.AddSingleton<ISettingsService, MockSettingsService>();

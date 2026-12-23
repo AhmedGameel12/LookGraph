@@ -59,6 +59,7 @@ public sealed partial class RevitRibbonService(ISettingsService settingsService)
         pullButton.AddPushButton<DecomposeEdgeCommand>("Snoop Edge");
         pullButton.AddPushButton<DecomposePointCommand>("Snoop Point");
         pullButton.AddPushButton<DecomposeLinkedElementCommand>("Snoop Linked element");
+        pullButton.AddPushButton<ShowRelationshipsCommand>("Relationship graph");
         pullButton.AddPushButton<SearchElementsCommand>("Search Elements");
         pullButton.AddPushButton<ShowEventMonitorCommand>("Event monitor").SetAvailabilityController<CommandAlwaysAvailableController>();
 

@@ -16,6 +16,10 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Nice3point.Revit.Toolkit.External;
 using RevitLookup.Abstractions.Settings;
+#if REVIT2025_OR_GREATER
+using RevitLookup.Commands;
+using RevitLookup.Commands.Controllers;
+#endif
 
 namespace RevitLookup;
 
@@ -29,6 +33,7 @@ public partial class Application : AsyncExternalApplication
     public override async Task OnStartupAsync()
     {
         await Host.StartAsync();
+        RegisterContextMenu();
         EnableHardwareRendering();
     }
 
@@ -36,6 +41,19 @@ public partial class Application : AsyncExternalApplication
     public override async Task OnShutdownAsync()
     {
         await Host.StopAsync();
+    }
+
+    /// <summary>
+    ///     Adds RevitLookup commands to the right-click menu of the Revit drawing area.
+    /// </summary>
+    /// <remarks>Revit exposes this menu to add-ins since 2025. Earlier versions open the graph from the ribbon.</remarks>
+    private void RegisterContextMenu()
+    {
+#if REVIT2025_OR_GREATER
+        Application.ConfigureContextMenu("RevitLookup", static menu => menu
+            .AddMenuItem<ShowRelationshipsCommand>("Relationship graph")
+            .SetAvailabilityController<CommandSingleSelectionController>());
+#endif
     }
 
     /// <summary>

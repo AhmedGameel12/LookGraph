@@ -50,6 +50,20 @@
             </StackPanel>
         </ui:CardAction>
 
+        <ui:CardAction
+            Margin="0 4 0 0"
+            Icon="{ui:SymbolIcon Flowchart24}"
+            Command="{Binding ViewModel.ShowRelationshipGraphWindowCommand}">
+            <StackPanel>
+                <ui:TextBlock Text="Relationship graph" FontTypography="BodyStrong" />
+                <ui:TextBlock
+                    Text="A sample wall with everything directly related to it."
+                    FontTypography="Caption"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </ui:CardAction>
+
         <ui:TextBlock
             Margin="0 20 0 0"
             Text="Data sets"

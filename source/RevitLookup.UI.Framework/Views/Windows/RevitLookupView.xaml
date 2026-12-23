@@ -8,6 +8,7 @@
     xmlns:settings="clr-namespace:RevitLookup.UI.Framework.Views.Settings"
     xmlns:aboutProgram="clr-namespace:RevitLookup.UI.Framework.Views.AboutProgram"
     xmlns:dashboard="clr-namespace:RevitLookup.UI.Framework.Views.Dashboard"
+    xmlns:relationships="clr-namespace:RevitLookup.UI.Framework.Views.Relationships"
     xmlns:pages="clr-namespace:RevitLookup.UI.Framework.Views.Decomposition"
     mc:Ignorable="d"
     d:DesignHeight="300"
@@ -45,6 +46,10 @@
                     Content="Summary"
                     TargetPageType="{x:Type pages:DecompositionSummaryPage}"
                     Icon="{ui:SymbolIcon SlideSearch24}" />
+                <ui:NavigationViewItem
+                    Content="Relationships"
+                    TargetPageType="{x:Type relationships:RelationshipGraphPage}"
+                    Icon="{ui:SymbolIcon Flowchart24}" />
                 <ui:NavigationViewItem
                     Content="Event monitor"
                     TargetPageType="{x:Type pages:EventsSummaryPage}"

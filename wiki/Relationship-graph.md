@@ -1,0 +1,29 @@
+The relationship graph draws an element together with everything directly related to it.
+
+## Open the graph
+
+- **Drawing area, Revit 2025 and later**: select one element, right-click it, choose **Relationship graph**.
+- **Any Revit version**: choose **Relationship graph** in the RevitLookup ribbon menu. Without a selection, Revit asks you to pick an element.
+- **RevitLookup window**: right-click an element, choose **Relationship graph**, or press `F9`.
+
+## Read the graph
+
+| Position     | Meaning                                                     |
+|--------------|-------------------------------------------------------------|
+| Left         | What the element depends on: host, type, level, owner view  |
+| Center       | The element, and below it the elements it is joined to      |
+| Right        | What depends on the element: inserts, tags, dimensions      |
+
+An element reported by several API members appears once, under the most specific relation.
+An expanded group lists the first 30 elements. **Snoop** lists all of them.
+
+## Actions
+
+| Action                   | Result                                       |
+|--------------------------|----------------------------------------------|
+| Click a box              | Show its details and the API member          |
+| `+`                      | Expand a group                               |
+| Double-click or `Enter`  | Move the element to the center               |
+| Back                     | Return to the previous element               |
+
+The graph covers one level around the element. It does not list the views and sheets that show it, and it does not predict what a deletion changes.
