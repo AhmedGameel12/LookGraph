@@ -34,6 +34,7 @@ Context menus are available for most tables in RevitLookup, and you can invoke s
 | Element          | Delete                    | Delete           | Delete an element from project                        |
 | Element          | Select                    | F6               | Select the element in model                           |
 | Element          | Show in model             | F7               | Shows and select the element by zoom to fit           |
+| Element          | Relationship graph        | F9               | Draw everything directly related to the element       |
 | Element          | Visualize                 | F8               | Visualize geometry                                    |
 | Face             | Select                    | F6               | Select the face in model                              |
 | Face             | Show in model             | F7               | Shows and select the face by zoom to fit              |

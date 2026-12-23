@@ -1,6 +1,7 @@
 ## Shipped utilities
 
 * [Members Explorer](https://github.com/lookup-foundation/RevitLookup/wiki/member-explorer)
+* [Relationship graph](Relationship-graph)
 * [Search Elements](https://github.com/lookup-foundation/RevitLookup/wiki/search-elements)
 * [Visualization](https://github.com/lookup-foundation/RevitLookup/wiki/visualization)
 * [Revit.ini file editor](https://github.com/lookup-foundation/RevitLookup/wiki/revit-ini-file-editor)

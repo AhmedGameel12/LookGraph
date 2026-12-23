@@ -4,15 +4,18 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RevitLookup.Abstractions.Decomposition;
 using RevitLookup.Abstractions.Presentation;
+using RevitLookup.Abstractions.Relationships;
 using RevitLookup.Abstractions.Settings;
 using RevitLookup.Abstractions.Updater;
 using RevitLookup.Commands;
 using RevitLookup.Decomposition;
 using RevitLookup.Logging;
 using RevitLookup.Presentation;
+using RevitLookup.Relationships;
 using RevitLookup.ServiceDefaults;
 using RevitLookup.Settings;
 using RevitLookup.UI.Framework.Presentation;
+using RevitLookup.UI.Framework.Views.Relationships;
 using RevitLookup.Updater;
 using RevitLookup.ViewModels;
 using RevitLookup.Views;
@@ -68,6 +71,10 @@ public static class Host
         builder.Services.AddScoped<IVisualDecompositionService, VisualDecompositionService>();
         builder.Services.AddScoped<IDecompositionSearchService, DecompositionSearchService>();
         builder.Services.AddTransient<EventsMonitoringService>();
+
+        //Relationships
+        builder.Services.AddScoped<IRelationshipService, RelationshipService>();
+        builder.Services.AddScoped<RelationshipGraphViewModel>();
 
         //Settings
         builder.Services.AddSingleton<ISettingsService, SettingsService>();

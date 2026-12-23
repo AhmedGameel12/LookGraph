@@ -28,6 +28,7 @@ using RevitLookup.Abstractions.ViewModels.Decomposition;
 using RevitLookup.Decomposition.Schemas;
 using RevitLookup.UI.Framework.Extensions;
 using RevitLookup.UI.Framework.Menus;
+using RevitLookup.UI.Framework.Views.Relationships;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 #if REVIT2024_OR_GREATER
 using Autodesk.Revit.DB.Structure;
@@ -70,6 +71,12 @@ public partial class ElementDescriptor : ResolvingDescriptor, IDescriptorConfigu
                 .SetCommand(_element, element => ShowElementEvent.Raise(element))
                 .SetShortcut(Key.F7);
         }
+
+        contextMenu.AddMenuItem("RelationshipsMenuItem")
+            .SetCommand(_element, element => serviceProvider.GetRequiredService<IUiOrchestratorService>()
+                .Show<RelationshipGraphPage>()
+                .RunService<RelationshipGraphViewModel>(viewModel => _ = viewModel.OpenAsync(element)))
+            .SetShortcut(Key.F9);
 
         contextMenu.AddMenuItem("DeleteMenuItem")
             .SetCommand(_element, element => DeleteElementAsync(element, serviceProvider, contextMenu))

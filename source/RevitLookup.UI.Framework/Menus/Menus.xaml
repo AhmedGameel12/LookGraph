@@ -54,6 +54,12 @@
         Icon="{ui:SymbolIcon SquareHint16}" />
 
     <ui:MenuItem
+        x:Key="RelationshipsMenuItem"
+        x:Shared="False"
+        Header="Relationship graph"
+        Icon="{ui:SymbolIcon Flowchart16}" />
+
+    <ui:MenuItem
         x:Key="VisualizeMenuItem"
         x:Shared="False"
         Header="Visualize"

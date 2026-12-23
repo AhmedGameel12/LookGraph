@@ -1,5 +1,15 @@
 # Changelog
 
+# **Unreleased**
+
+## Relationship graph
+
+See an element together with everything directly related to it: what it depends on, what it affects, and what it is joined to.
+
+- Right-click an element in the drawing area (Revit 2025 and later) or in the RevitLookup tree and choose **Relationship graph** (`F9`).
+- In earlier Revit versions, use **Relationship graph** in the RevitLookup ribbon menu.
+- Every box names the Revit API member that reported the relation.
+
 # **2027.0.4**
 
 A new minor release with installer fixes and improvements.

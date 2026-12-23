@@ -1,0 +1,192 @@
+// Copyright (c) Lookup Foundation and Contributors
+//
+// Permission to use, copy, modify, and distribute this software in
+// object code form for any purpose and without fee is hereby granted,
+// provided that the above copyright notice appears in all copies and
+// that both that copyright notice and the limited warranty and
+// restricted rights notice below appear in all supporting
+// documentation.
+//
+// THIS PROGRAM IS PROVIDED "AS IS" AND WITH ALL FAULTS.
+// NO IMPLIED WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR USE IS PROVIDED.
+// THERE IS NO GUARANTEE THAT THE OPERATION OF THE PROGRAM WILL BE
+// UNINTERRUPTED OR ERROR FREE.
+
+using RevitLookup.Abstractions.Relationships;
+using ArgumentException = Autodesk.Revit.Exceptions.ArgumentException;
+
+namespace RevitLookup.Relationships;
+
+/// <summary>
+///     Collects everything directly related to an element.
+/// </summary>
+/// <remarks>Requires the Revit API context.</remarks>
+public sealed class RelationshipCollector
+{
+    private readonly Document _document;
+    private readonly Element _element;
+    private readonly List<string> _failedSources = [];
+    private readonly List<RelationshipLink> _links = [];
+
+    private RelationshipCollector(Element element)
+    {
+        _element = element;
+        _document = element.Document;
+    }
+
+    /// <summary>
+    ///     Collects the relationships of the element.
+    /// </summary>
+    /// <param name="element">The element to explore.</param>
+    /// <returns>The relationship graph.</returns>
+    [Pure]
+    public static RelationshipGraph Collect(Element element)
+    {
+        var collector = new RelationshipCollector(element);
+
+        // The first relation reported for an element wins, so generic sources go last
+        collector.CollectDependencies();
+        collector.CollectJoins();
+        collector.CollectContent();
+        collector.Add("Dependent", "Element.GetDependentElements", RelationshipDirection.Affects, () => element.GetDependentElements(null));
+
+        return RelationshipGraph.Create(CreateNode(element), collector._links, collector._failedSources);
+    }
+
+    private void CollectDependencies()
+    {
+        switch (_element)
+        {
+            case FamilyInstance instance:
+                Add("Nested in", "FamilyInstance.SuperComponent", RelationshipDirection.DependsOn, () => ToIds(instance.SuperComponent));
+                Add("Host", "FamilyInstance.Host", RelationshipDirection.DependsOn, () => ToIds(instance.Host));
+                break;
+            case FamilySymbol symbol:
+                Add("Family", "FamilySymbol.Family", RelationshipDirection.DependsOn, () => ToIds(symbol.Family));
+                break;
+            case Opening opening:
+                Add("Host", "Opening.Host", RelationshipDirection.DependsOn, () => ToIds(opening.Host));
+                break;
+            case IndependentTag tag:
+#if REVIT2022_OR_GREATER
+                Add("Tagged element", "IndependentTag.GetTaggedLocalElementIds", RelationshipDirection.DependsOn, () => tag.GetTaggedLocalElementIds());
+#else
+                Add("Tagged element", "IndependentTag.TaggedLocalElementId", RelationshipDirection.DependsOn, () => [tag.TaggedLocalElementId]);
+#endif
+                break;
+            case Dimension dimension:
+                Add("Dimensioned element", "Dimension.References", RelationshipDirection.DependsOn, () => GetReferencedIds(dimension.References));
+                break;
+        }
+
+        Add("Type", "Element.GetTypeId", RelationshipDirection.DependsOn, () => [_element.GetTypeId()]);
+        Add("Level", "Element.LevelId", RelationshipDirection.DependsOn, () => [_element.LevelId]);
+        Add("Group", "Element.GroupId", RelationshipDirection.DependsOn, () => [_element.GroupId]);
+        Add("Owner view", "Element.OwnerViewId", RelationshipDirection.DependsOn, () => [_element.OwnerViewId]);
+    }
+
+    private void CollectJoins()
+    {
+        if (_element is ElementType)
+        {
+            return;
+        }
+
+        Add("Joined geometry", "JoinGeometryUtils.GetJoinedElements", RelationshipDirection.Mutual, () => JoinGeometryUtils.GetJoinedElements(_document, _element));
+
+        if (_element.Location is LocationCurve curve)
+        {
+            Add("Joined at end", "LocationCurve.ElementsAtJoin", RelationshipDirection.Mutual, () => GetElementsAtJoin(curve));
+        }
+    }
+
+    private void CollectContent()
+    {
+        switch (_element)
+        {
+            case FamilyInstance instance:
+                Add("Nested component", "FamilyInstance.GetSubComponentIds", RelationshipDirection.Affects, () => instance.GetSubComponentIds());
+                break;
+            case HostObject host:
+                Add("Insert", "HostObject.FindInserts", RelationshipDirection.Affects, () => host.FindInserts(true, false, true, true));
+                break;
+            case Group group:
+                Add("Group member", "Group.GetMemberIds", RelationshipDirection.Affects, () => group.GetMemberIds());
+                break;
+            case ElementType type:
+                Add("Instance", "FilteredElementCollector", RelationshipDirection.Affects, () => GetInstanceIds(type));
+                break;
+        }
+    }
+
+    private void Add(string relation, string apiSource, RelationshipDirection direction, Func<IEnumerable<ElementId>> resolver)
+    {
+        try
+        {
+            foreach (var elementId in resolver())
+            {
+                if (_document.GetElement(elementId) is { } target)
+                {
+                    _links.Add(new RelationshipLink(CreateNode(target), relation, apiSource, direction));
+                }
+            }
+        }
+        catch (ArgumentException)
+        {
+            // The member does not apply to this kind of element
+        }
+        catch (Exception)
+        {
+            // One failed member must not hide the others, the graph reports it
+            _failedSources.Add(apiSource);
+        }
+    }
+
+    private IEnumerable<ElementId> GetInstanceIds(ElementType type)
+    {
+        var rule = ParameterFilterRuleFactory.CreateEqualsRule(new ElementId(BuiltInParameter.ELEM_TYPE_PARAM), type.Id);
+        return new FilteredElementCollector(_document)
+            .WhereElementIsNotElementType()
+            .WherePasses(new ElementParameterFilter(rule))
+            .ToElementIds();
+    }
+
+    private static IEnumerable<ElementId> GetElementsAtJoin(LocationCurve curve)
+    {
+        var elementIds = new List<ElementId>();
+        for (var end = 0; end < 2; end++)
+        {
+            foreach (Element element in curve.get_ElementsAtJoin(end))
+            {
+                elementIds.Add(element.Id);
+            }
+        }
+
+        return elementIds;
+    }
+
+    private static IEnumerable<ElementId> GetReferencedIds(ReferenceArray references)
+    {
+        var elementIds = new List<ElementId>();
+        foreach (Reference reference in references)
+        {
+            elementIds.Add(reference.ElementId);
+        }
+
+        return elementIds;
+    }
+
+    private static IEnumerable<ElementId> ToIds(Element? element)
+    {
+        return element is null ? [] : [element.Id];
+    }
+
+    private static RelationshipNode CreateNode(Element element)
+    {
+        var category = element.Category?.Name ?? element.GetType().Name;
+        var id = element.Id.ToString();
+        var name = element.Name;
+
+        return new RelationshipNode(element, element.UniqueId, string.IsNullOrEmpty(name) ? $"{category} {id}" : name, category, id);
+    }
+}

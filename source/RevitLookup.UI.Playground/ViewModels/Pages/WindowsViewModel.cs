@@ -8,7 +8,9 @@ using CommunityToolkit.Mvvm.Input;
 using RevitLookup.Abstractions.Presentation;
 using RevitLookup.Abstractions.Settings;
 using RevitLookup.UI.Framework.Views.Decomposition;
+using RevitLookup.UI.Framework.Views.Relationships;
 using RevitLookup.UI.Playground.Mocks.Decomposition.Samples;
+using RevitLookup.UI.Playground.Mocks.Relationships;
 using RevitLookup.UI.Playground.Views.Pages;
 
 namespace RevitLookup.UI.Playground.ViewModels.Pages;
@@ -33,6 +35,14 @@ public sealed partial class WindowsViewModel : ObservableObject
     {
         Host.GetService<IUiOrchestratorService>()
             .Show<EventsSummaryPage>();
+    }
+
+    [RelayCommand]
+    private void ShowRelationshipGraphWindow()
+    {
+        Host.GetService<IUiOrchestratorService>()
+            .Show<RelationshipGraphPage>()
+            .RunService<RelationshipGraphViewModel>(viewModel => _ = viewModel.OpenAsync(MockRelationshipService.SampleElement));
     }
 
     [RelayCommand]
