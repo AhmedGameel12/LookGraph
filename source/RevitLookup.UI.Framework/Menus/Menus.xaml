@@ -57,7 +57,7 @@
         x:Key="RelationshipsMenuItem"
         x:Shared="False"
         Header="Relationship graph"
-        Icon="{ui:SymbolIcon Flowchart16}" />
+        Icon="{ui:SymbolIcon Flowchart24}" />
 
     <ui:MenuItem
         x:Key="VisualizeMenuItem"

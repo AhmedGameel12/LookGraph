@@ -50,6 +50,23 @@ public sealed class RelationshipGraphTests
     }
 
     [Test]
+    public async Task Arrange_ChildrenWithSameName_ShowDistinctTitles()
+    {
+        // Arrange
+        var links = Enumerable.Range(1, 3).Select(id =>
+            new RelationshipLink(new RelationshipNode(id, $"key{id}", "Column Tag", "Tags", $"{id}"), "Dependent", "GetDependentElements", RelationshipDirection.Affects));
+
+        var graph = RelationshipGraph.Create(Root, links);
+
+        // Act
+        var layout = RelationshipGraphLayout.Arrange(graph, new HashSet<string> { graph.Groups[0].Id });
+
+        // Assert
+        var titles = layout.Boxes.Where(box => box.Kind == RelationshipBoxKind.Child).Select(box => box.Title).ToArray();
+        await Assert.That(titles.Distinct().Count()).IsEqualTo(3);
+    }
+
+    [Test]
     public async Task Arrange_AnyExpansion_BoxesStayInsideAndDoNotOverlap()
     {
         // Arrange

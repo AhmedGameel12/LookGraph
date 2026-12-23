@@ -207,7 +207,7 @@ public sealed class RelationshipGraphLayout
         foreach (var node in group.Nodes.Take(MaxChildren))
         {
             y += ChildGap;
-            _boxes.Add(CreateChildBox($"{group.Id}|{node.Key}", RelationshipBoxKind.Child, node.Title, $"{group.Category}, ID {node.Id}. {group.Relation}", group.ApiSource, [node.Element], x, y));
+            _boxes.Add(CreateChildBox($"{group.Id}|{node.Key}", RelationshipBoxKind.Child, $"{node.Title} [{node.Id}]", $"{group.Category}, ID {node.Id}. {group.Relation}", group.ApiSource, [node.Element], x, y));
             y += ChildHeight;
         }
 
@@ -229,7 +229,7 @@ public sealed class RelationshipGraphLayout
             Id = group.Id,
             Kind = RelationshipBoxKind.Group,
             Title = isSingle ? group.Nodes[0].Title : $"{group.Category} ({group.Nodes.Count})",
-            Subtitle = group.Relation,
+            Subtitle = isSingle ? $"{group.Relation}, {group.Category}" : group.Relation,
             Description = isSingle
                 ? $"{group.Category}, ID {group.Nodes[0].Id}. {group.Relation}"
                 : $"{group.Nodes.Count} elements. {group.Relation}",
