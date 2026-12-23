@@ -83,7 +83,8 @@ public sealed partial class RelationshipGraphPage : INavigableView<RelationshipG
         args.Handled = true;
 
         var element = (FrameworkElement)sender;
-        if (ViewModel.Describe((RelationshipBox)element.DataContext) is not { } description)
+        var box = (RelationshipBox)element.DataContext;
+        if (ViewModel.Describe(box) is not { } description)
         {
             return;
         }
@@ -97,8 +98,11 @@ public sealed partial class RelationshipGraphPage : INavigableView<RelationshipG
             DragDropEffects result;
             try
             {
-                // Plain text is what every chat accepts. Some targets take only a move, and nothing is removed here
-                result = DragDrop.DoDragDrop(element, new DataObject(DataFormats.UnicodeText, description), DragDropEffects.Copy | DragDropEffects.Move);
+                // Autodesk Assistant takes a file, a text editor takes the text
+                var data = new DataObject();
+                data.SetData(DataFormats.FileDrop, new[] { RelationshipDragFile.Write(box.Nodes, description) });
+                data.SetData(DataFormats.UnicodeText, description);
+                result = DragDrop.DoDragDrop(element, data, DragDropEffects.Copy);
             }
             finally
             {

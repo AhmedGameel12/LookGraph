@@ -190,7 +190,7 @@ public sealed partial class RelationshipGraphViewModel(
     /// <param name="description">The description of the dragged elements.</param>
     public void CopyAfterRefusedDrop(string description)
     {
-        CopyText(description, "Copied instead", "That window does not accept dragged text. Click its message field and press Ctrl+V");
+        CopyText(description, "Copied instead", "That window does not accept the drag. Click its message field and press Ctrl+V");
     }
 
     private void CopyText(string text, string title, string message)

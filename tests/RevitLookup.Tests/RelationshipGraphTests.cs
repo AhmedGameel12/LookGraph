@@ -135,9 +135,10 @@ public sealed class RelationshipGraphTests
 
         // Assert
         await Assert.That(description).IsEqualTo(
-            "Revit element: Walls \"Concrete\" (ID 586648)\n" +
-            "Depends on:\n- Level (1): Levels \"L1\" (ID 329)\n" +
-            "Elements that depend on it:\n- Insert (1): Doors \"Single\" (ID 101)\n");
+            "Revit elements of the open model, from LookGraph. Every ID is a Revit element ID.\n" +
+            "\nELEMENT\nWalls \"Concrete\" (ID 586648)\n" +
+            "\nTHIS ELEMENT DEPENDS ON\n- Level: Levels \"L1\" (ID 329)\n" +
+            "\nDEPENDS ON THIS ELEMENT\n- Insert: Doors \"Single\" (ID 101)\n");
     }
 
     [Test]
@@ -150,9 +151,22 @@ public sealed class RelationshipGraphTests
         var description = RelationshipDescription.Describe(graph, graph.Groups[0].Nodes, "Dependent");
 
         // Assert
-        await Assert.That(description.StartsWith("60 Revit elements: ")).IsTrue();
-        await Assert.That(description.Contains("and 10 more not listed")).IsTrue();
-        await Assert.That(description.Contains("Relation to Walls \"root\" (ID root): Dependent")).IsTrue();
+        await Assert.That(description.Contains("ELEMENTS (60)")).IsTrue();
+        await Assert.That(description.Contains("- 10 more Tags not listed")).IsTrue();
+        await Assert.That(description.Contains("- Dependent: Walls \"root\" (ID root)")).IsTrue();
+    }
+
+    [Test]
+    public async Task CreateName_CategoryWithInvalidCharacters_ReturnsValidFileName()
+    {
+        // Arrange
+        RelationshipNode[] nodes = [new("a", "a", "Tag", "<Room: Separation/Lines>", "12"), new("b", "b", "Tag", "<Room: Separation/Lines>", "13")];
+
+        // Act
+        var name = RelationshipDragFile.CreateName(nodes);
+
+        // Assert
+        await Assert.That(name).IsEqualTo("_Room_ Separation_Lines_ (2) 12.txt");
     }
 
     private static RelationshipGraph CreateGraph(int count)

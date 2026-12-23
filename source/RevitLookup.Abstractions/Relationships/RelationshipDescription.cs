@@ -25,6 +25,8 @@ public static class RelationshipDescription
     /// <summary>The number of elements listed for one group.</summary>
     public const int MaxElements = 50;
 
+    private const string Header = "Revit elements of the open model, from LookGraph. Every ID is a Revit element ID.";
+
     /// <summary>
     ///     Describes the central element of the graph with everything directly related to it.
     /// </summary>
@@ -34,11 +36,14 @@ public static class RelationshipDescription
     public static string Describe(RelationshipGraph graph)
     {
         var builder = new StringBuilder();
-        builder.Append("Revit element: ").AppendLine(Describe(graph.Root));
+        builder.AppendLine(Header);
 
-        AppendGroups(builder, graph, "Depends on", RelationshipDirection.DependsOn);
-        AppendGroups(builder, graph, "Joined with", RelationshipDirection.Mutual);
-        AppendGroups(builder, graph, "Elements that depend on it", RelationshipDirection.Affects);
+        AppendTitle(builder, "ELEMENT");
+        builder.AppendLine(Describe(graph.Root));
+
+        AppendGroups(builder, graph, "THIS ELEMENT DEPENDS ON", RelationshipDirection.DependsOn);
+        AppendGroups(builder, graph, "JOINED WITH THIS ELEMENT", RelationshipDirection.Mutual);
+        AppendGroups(builder, graph, "DEPENDS ON THIS ELEMENT", RelationshipDirection.Affects);
 
         return builder.ToString();
     }
@@ -54,8 +59,13 @@ public static class RelationshipDescription
     public static string Describe(RelationshipGraph graph, IReadOnlyList<RelationshipNode> nodes, string relation)
     {
         var builder = new StringBuilder();
-        builder.Append(nodes.Count == 1 ? "Revit element: " : $"{nodes.Count} Revit elements: ").AppendLine(DescribeAll(nodes));
-        builder.Append("Relation to ").Append(Describe(graph.Root)).Append(": ").AppendLine(relation);
+        builder.AppendLine(Header);
+
+        AppendTitle(builder, nodes.Count == 1 ? "ELEMENT" : $"ELEMENTS ({nodes.Count})");
+        AppendNodes(builder, nodes, string.Empty);
+
+        AppendTitle(builder, "RELATED TO");
+        builder.Append("- ").Append(relation).Append(": ").AppendLine(Describe(graph.Root));
 
         return builder.ToString();
     }
@@ -73,17 +83,29 @@ public static class RelationshipDescription
             return;
         }
 
-        builder.Append(title).AppendLine(":");
+        AppendTitle(builder, title);
         foreach (var group in groups)
         {
-            builder.Append("- ").Append(group.Relation).Append(" (").Append(group.Nodes.Count).Append("): ").AppendLine(DescribeAll(group.Nodes));
+            AppendNodes(builder, group.Nodes, $"{group.Relation}: ");
         }
     }
 
-    private static string DescribeAll(IReadOnlyList<RelationshipNode> nodes)
+    private static void AppendTitle(StringBuilder builder, string title)
     {
-        var text = string.Join("; ", nodes.Take(MaxElements).Select(Describe));
-        return nodes.Count > MaxElements ? $"{text}; and {nodes.Count - MaxElements} more not listed" : text;
+        builder.AppendLine().AppendLine(title);
+    }
+
+    private static void AppendNodes(StringBuilder builder, IReadOnlyList<RelationshipNode> nodes, string prefix)
+    {
+        foreach (var node in nodes.Take(MaxElements))
+        {
+            builder.Append("- ").Append(prefix).AppendLine(Describe(node));
+        }
+
+        if (nodes.Count > MaxElements)
+        {
+            builder.Append("- ").Append(prefix).AppendLine($"{nodes.Count - MaxElements} more {nodes[0].Category} not listed");
+        }
     }
 
     private static string Describe(RelationshipNode node)
