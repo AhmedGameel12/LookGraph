@@ -14,6 +14,7 @@ See an element together with everything directly related to it: what it depends 
 ## LookGraph
 
 - LookGraph has its own name, add-in ID, settings, update source, and assembly names, so it can be installed next to RevitLookup.
+- New logo and icons.
 - Updated `System.Text.Json` to 10.0.16 to fix two high severity vulnerabilities.
 
 # **2027.0.4**

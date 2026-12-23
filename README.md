@@ -1,3 +1,5 @@
+<img src="brand/LookGraph.svg" width="96" alt="LookGraph logo">
+
 # LookGraph
 
 Relationship graph for Autodesk® Revit®.
