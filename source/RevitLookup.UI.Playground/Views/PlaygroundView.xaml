@@ -15,7 +15,7 @@
     WindowBackdropType="Mica"
     WindowStartupLocation="CenterScreen"
     ExtendsContentIntoTitleBar="True"
-    Icon="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ShellIcon.ico">
+    Icon="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ShellIcon.ico">
 
     <ui:FluentWindow.InputBindings>
         <KeyBinding
@@ -32,7 +32,7 @@
             Title="Playground"
             Height="42">
             <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductIcon.png" />
+                <ui:ImageIcon Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductIcon.png" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 

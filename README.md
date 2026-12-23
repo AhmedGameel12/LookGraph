@@ -16,12 +16,12 @@ See [Relationship graph](wiki/Relationship-graph.md) for how to read it.
 
 ## LookGraph and RevitLookup together
 
-LookGraph has its own name, add-in ID, and settings. In Revit 2027, each add-in runs in its own context, so both can be installed. In Revit 2026 and earlier they share libraries, so install only one of them.
+LookGraph has its own name, add-in ID, settings, and assembly names, so it can be installed next to RevitLookup.
 
 ## Build
 
 ```shell
-git clone --recurse-submodules https://github.com/AhmedGameel12/LookGraph.git
+git clone https://github.com/AhmedGameel12/LookGraph.git
 cd LookGraph
 dotnet build source/RevitLookup/LookGraph.csproj -c Release.R27
 ```
@@ -30,7 +30,7 @@ dotnet build source/RevitLookup/LookGraph.csproj -c Release.R27
 
 ## Credits
 
-LookGraph is a modified version of [RevitLookup](https://github.com/lookup-foundation/RevitLookup) by the Lookup Foundation and contributors, and keeps its full history. Everything except the relationship graph is their work. LookGraph is not an official RevitLookup release, so please report LookGraph problems here and not in their repository.
+LookGraph is a modified version of [RevitLookup](https://github.com/lookup-foundation/RevitLookup) by the Lookup Foundation and contributors, and keeps its full history. It also includes modified copies of [LookupEngine](https://github.com/LookupEngine/LookupEngine) (commit `355590b`) and [LookupEngine.UI](https://github.com/LookupEngine/LookupEngine.UI) (commit `b0f3144`), each with its MIT license. Everything except the relationship graph is their work. LookGraph is not an official RevitLookup release, so please report LookGraph problems here and not in their repository.
 
 ## License
 

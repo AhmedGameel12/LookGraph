@@ -3,9 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:decomposition="clr-namespace:RevitLookup.Abstractions.Decomposition;assembly=RevitLookup.Abstractions"
+    xmlns:decomposition="clr-namespace:RevitLookup.Abstractions.Decomposition;assembly=LookGraph.Abstractions"
     xmlns:ui="http://lookupengine.com/xaml"
-    xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters;assembly=RevitLookup.UI.Framework"
+    xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters;assembly=LookGraph.UI.Framework"
     xmlns:mockConverters="clr-namespace:RevitLookup.UI.Playground.Mocks.Styles"
     mc:Ignorable="d">
 

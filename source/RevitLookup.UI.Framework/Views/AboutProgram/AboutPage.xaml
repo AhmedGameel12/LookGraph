@@ -7,7 +7,7 @@
     xmlns:ui="http://lookupengine.com/xaml"
     xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters"
     xmlns:aboutProgram="clr-namespace:RevitLookup.UI.Framework.Views.AboutProgram"
-    xmlns:softwareUpdate="clr-namespace:RevitLookup.Abstractions.Updater;assembly=RevitLookup.Abstractions"
+    xmlns:softwareUpdate="clr-namespace:RevitLookup.Abstractions.Updater;assembly=LookGraph.Abstractions"
     mc:Ignorable="d"
     d:DesignWidth="800"
     d:DataContext="{d:DesignInstance aboutProgram:AboutPage}"
@@ -21,7 +21,7 @@
             Width="200"
             Stretch="Uniform"
             VerticalAlignment="Top"
-            Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductLogo.png" />
+            Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductLogo.png" />
         <StackPanel
             Margin="30,0,0,0">
             <ui:TextBlock

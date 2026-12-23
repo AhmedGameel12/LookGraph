@@ -15,7 +15,7 @@
     <!-- Compatibility -->
     <PropertyGroup Condition="'$(RevitVersion)' &lt; '2027'">
         <IsRepackable>true</IsRepackable>
-        <RepackBinariesExcludes>LookupEngine*.dll</RepackBinariesExcludes>
+        <RepackBinariesExcludes>LookGraph.LookupEngine*.dll</RepackBinariesExcludes>
     </PropertyGroup>
 
     <ItemGroup>

@@ -15,7 +15,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          submodules: true
           fetch-depth: 0
 
       - name: Cache packages
@@ -34,6 +33,24 @@ jobs:
       - name: Compile Playground
         run: dotnet build source/RevitLookup.UI.Playground -c Debug
 
+      - name: Draw the graph next to RevitLookup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo lookup-foundation/RevitLookup --pattern "*.bundle.zip" --dir official
+          Expand-Archive (Get-ChildItem official/*.zip)[0] official/bundle
+          $dll = Get-ChildItem official/bundle -Recurse -Filter RevitLookup.UI.Framework.dll | Select-Object -Last 1
+          if (-not $dll) { throw "RevitLookup assemblies were not found" }
+          dotnet run --project tests/LookGraph.SideBySide -c Release -- $dll.DirectoryName graph.png
+          if ($LASTEXITCODE -ne 0) { throw "LookGraph cannot be drawn next to RevitLookup" }
+
+      - name: Upload the drawing
+        uses: actions/upload-artifact@v5
+        with:
+          name: relationship-graph
+          path: graph.png
+
       - name: Check deployed add-in
         shell: pwsh
         run: |
@@ -43,4 +60,6 @@ jobs:
             foreach ($file in "LookGraph.addin", "LookGraph\LookGraph.dll") {
               if (-not (Test-Path "$addins\$year\$file")) { throw "Missing $year\$file" }
             }
+            $shared = Get-ChildItem "$addins\$year\LookGraph" -Recurse -Include "RevitLookup*.dll", "LookupEngine*.dll"
+            if ($shared) { throw "Shared with RevitLookup: $($shared.Name)" }
           }

@@ -106,7 +106,7 @@
                         <Image
                             RenderOptions.EdgeMode="Aliased"
                             RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductIcon.png" />
+                            Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductIcon.png" />
                     </controls:HeaderTile.Source>
                 </controls:HeaderTile>
                 <controls:HeaderTile
@@ -118,7 +118,7 @@
                         <Image
                             RenderOptions.EdgeMode="Aliased"
                             RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductIcon.png" />
+                            Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductIcon.png" />
                     </controls:HeaderTile.Source>
                 </controls:HeaderTile>
                 <controls:HeaderTile
@@ -130,7 +130,7 @@
                         <Image
                             RenderOptions.EdgeMode="Aliased"
                             RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductIcon.png" />
+                            Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductIcon.png" />
                     </controls:HeaderTile.Source>
                 </controls:HeaderTile>
             </StackPanel>

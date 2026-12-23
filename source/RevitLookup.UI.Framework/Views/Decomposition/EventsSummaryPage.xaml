@@ -7,7 +7,7 @@
     xmlns:ui="http://lookupengine.com/xaml"
     xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters"
     xmlns:decomposition="clr-namespace:RevitLookup.UI.Framework.Views.Decomposition"
-    xmlns:viewModelsSummary="clr-namespace:RevitLookup.Abstractions.ViewModels.Decomposition;assembly=RevitLookup.Abstractions"
+    xmlns:viewModelsSummary="clr-namespace:RevitLookup.Abstractions.ViewModels.Decomposition;assembly=LookGraph.Abstractions"
     xmlns:controls="clr-namespace:RevitLookup.UI.Framework.Controls"
     mc:Ignorable="d"
     d:DesignHeight="500"

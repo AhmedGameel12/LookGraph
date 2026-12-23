@@ -42,8 +42,8 @@ It runs in two hosts from one shared codebase: the production add-in inside `Rev
 * `source/RevitLookup.Abstractions` — common contracts for the RevitLookup, the local Playground application, and tests
 * `source/RevitLookup.ServiceDefaults` — hosting concerns common to all desktop applications.
 * `source/RevitLookup.UI.Framework` — цindows, dialogs, and custom controls used to build the RevitLookup interface.
-* `source/LookupEngine` — git submodule with the decomposition engine.
-* `source/LookupEngine.UI` — git submodule with Wpf.Ui controls and themes.
+* `source/LookupEngine` — copy of the decomposition engine.
+* `source/LookupEngine.UI` — copy of the Wpf.Ui controls and themes.
 
 ### Local development
 
@@ -52,6 +52,8 @@ It runs in two hosts from one shared codebase: the production add-in inside `Rev
 ### Tests
 
 * `tests/RevitLookup.Tests` — integration Revit API tests inside a Revit process using Nice3point.TUnit.Revit.
+
+* `tests/LookGraph.SideBySide` — draws the graph in a process that already holds an official RevitLookup release.
 
 ### Pipeline
 

@@ -348,7 +348,7 @@
                 <Grid>
                     <Image
                         MaxHeight="150"
-                        Source="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductLogo.png" />
+                        Source="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductLogo.png" />
                     <Border
                         Width="20"
                         Height="20"

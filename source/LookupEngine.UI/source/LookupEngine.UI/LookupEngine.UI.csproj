@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>LookGraph.LookupEngine.UI</AssemblyName>
+        <UseWPF>true</UseWPF>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+        <NoWarn>CA1416;CS8603;CS8618;CS0108;CS8601;CS4014;CS8602</NoWarn>
+        <RootNamespace>Wpf.Ui</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\LookupEngine.UI.Abstractions\LookupEngine.UI.Abstractions.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="System.Memory" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Resource Include="Resources\Fonts\**\*"/>
+        <EmbeddedResource Include="Controls\**\*.bmp"/>
+    </ItemGroup>
+
+</Project>

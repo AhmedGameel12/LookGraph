@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://lookupengine.com/xaml"
     xmlns:membersGrid="clr-namespace:RevitLookup.Views.Styles.MembersGrid"
-    xmlns:menus="clr-namespace:RevitLookup.UI.Framework.Menus;assembly=RevitLookup.UI.Framework">
+    xmlns:menus="clr-namespace:RevitLookup.UI.Framework.Menus;assembly=LookGraph.UI.Framework">
 
     <membersGrid:DataGridCellTemplateSelector x:Key="DataGridCellTemplateSelector" />
 
@@ -15,7 +15,7 @@
         <menus:MenusDictionary />
 
         <!-- Controls -->
-        <ResourceDictionary Source="pack://application:,,,/RevitLookup.UI.Framework;component/Controls/ContentPlaceholder/ContentPlaceholder.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/LookGraph.UI.Framework;component/Controls/ContentPlaceholder/ContentPlaceholder.xaml" />
 
         <!-- Components Styles -->
         <ResourceDictionary Source="pack://application:,,,/LookGraph;component/Views/Styles/ObjectsTree/TreeGroupTemplates.xaml" />

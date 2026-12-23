@@ -5,7 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:basicInput="clr-namespace:RevitLookup.UI.Playground.Views.Pages.BasicInput"
-    xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters;assembly=RevitLookup.UI.Framework"
+    xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters;assembly=LookGraph.UI.Framework"
     xmlns:controls="clr-namespace:RevitLookup.UI.Playground.Controls"
     d:DataContext="{d:DesignInstance basicInput:ToggleButtonPage}"
     d:DesignHeight="1200"

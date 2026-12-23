@@ -18,7 +18,7 @@
     Width="950"
     Height="534"
     ExtendsContentIntoTitleBar="True"
-    Icon="pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ShellIcon.ico">
+    Icon="pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ShellIcon.ico">
 
     <Grid>
         <ui:TitleBar

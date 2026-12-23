@@ -6,7 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:ui="http://lookupengine.com/xaml"
     xmlns:local="clr-namespace:RevitLookup.UI.Framework.Views.AboutProgram"
-    xmlns:aboutProgram="clr-namespace:RevitLookup.Abstractions.ViewModels.AboutProgram;assembly=RevitLookup.Abstractions"
+    xmlns:aboutProgram="clr-namespace:RevitLookup.Abstractions.ViewModels.AboutProgram;assembly=LookGraph.Abstractions"
     mc:Ignorable="d"
     d:DesignHeight="540"
     d:DesignWidth="1000"

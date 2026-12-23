@@ -19,7 +19,7 @@
             <ui:TitleBar
                 DockPanel.Dock="Top"
                 Title="Page preview"
-                Icon="{ui:ImageIcon 'pack://application:,,,/RevitLookup.UI.Framework;component/Resources/Images/ProductIcon.png'}" />
+                Icon="{ui:ImageIcon 'pack://application:,,,/LookGraph.UI.Framework;component/Resources/Images/ProductIcon.png'}" />
             <Frame
                 x:Name="Viewer" />
         </DockPanel>
