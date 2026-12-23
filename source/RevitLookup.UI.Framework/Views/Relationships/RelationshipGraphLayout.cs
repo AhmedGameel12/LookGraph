@@ -65,8 +65,14 @@ public sealed record RelationshipBox
     /// <summary>Gets the API member that reported the relation.</summary>
     public required string ApiSource { get; init; }
 
-    /// <summary>Gets the elements the box represents.</summary>
-    public required IReadOnlyList<object> Elements { get; init; }
+    /// <summary>Gets the elements the box represents, with their names and ids.</summary>
+    public required IReadOnlyList<RelationshipNode> Nodes { get; init; }
+
+    /// <summary>Gets the relation to the central element.</summary>
+    public required string Relation { get; init; }
+
+    /// <summary>Gets the underlying elements the box represents.</summary>
+    public IReadOnlyList<object> Elements => Nodes.Select(static node => node.Element).ToArray();
 
     /// <summary>Gets a value indicating whether the box can be expanded into its elements.</summary>
     public bool IsExpandable { get; init; }
@@ -152,7 +158,8 @@ public sealed class RelationshipGraphLayout
             Subtitle = graph.Root.Category,
             Description = $"{graph.Root.Category}, ID {graph.Root.Id}",
             ApiSource = string.Empty,
-            Elements = [graph.Root.Element],
+            Nodes = [graph.Root],
+            Relation = string.Empty,
             X = CenterColumn,
             Y = Margin,
             Width = BoxWidth,
@@ -207,14 +214,14 @@ public sealed class RelationshipGraphLayout
         foreach (var node in group.Nodes.Take(MaxChildren))
         {
             y += ChildGap;
-            _boxes.Add(CreateChildBox($"{group.Id}|{node.Key}", RelationshipBoxKind.Child, $"{node.Title} [{node.Id}]", $"{group.Category}, ID {node.Id}. {group.Relation}", group.ApiSource, [node.Element], x, y));
+            _boxes.Add(CreateChildBox($"{group.Id}|{node.Key}", RelationshipBoxKind.Child, $"{node.Title} [{node.Id}]", $"{group.Category}, ID {node.Id}. {group.Relation}", group, [node], x, y));
             y += ChildHeight;
         }
 
         if (hidden > 0)
         {
             y += ChildGap;
-            _boxes.Add(CreateChildBox($"{group.Id}|overflow", RelationshipBoxKind.Overflow, $"+{hidden} more", "Snoop the group to list every element", group.ApiSource, [], x, y));
+            _boxes.Add(CreateChildBox($"{group.Id}|overflow", RelationshipBoxKind.Overflow, $"+{hidden} more", "Snoop the group to list every element", group, [], x, y));
             y += ChildHeight;
         }
 
@@ -234,7 +241,8 @@ public sealed class RelationshipGraphLayout
                 ? $"{group.Category}, ID {group.Nodes[0].Id}. {group.Relation}"
                 : $"{group.Nodes.Count} elements. {group.Relation}",
             ApiSource = group.ApiSource,
-            Elements = group.Nodes.Select(static node => node.Element).ToArray(),
+            Nodes = group.Nodes,
+            Relation = group.Relation,
             IsExpandable = !isSingle,
             ExpandLabel = isExpanded ? "\u2212" : "+",
             X = x,
@@ -249,8 +257,8 @@ public sealed class RelationshipGraphLayout
         RelationshipBoxKind kind,
         string title,
         string description,
-        string apiSource,
-        IReadOnlyList<object> elements,
+        RelationshipGroup group,
+        IReadOnlyList<RelationshipNode> nodes,
         double x,
         double y)
     {
@@ -261,8 +269,9 @@ public sealed class RelationshipGraphLayout
             Title = title,
             Subtitle = string.Empty,
             Description = description,
-            ApiSource = apiSource,
-            Elements = elements,
+            ApiSource = group.ApiSource,
+            Nodes = nodes,
+            Relation = group.Relation,
             X = x + ChildIndent,
             Y = y,
             Width = BoxWidth - ChildIndent,

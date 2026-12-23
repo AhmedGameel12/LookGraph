@@ -119,6 +119,42 @@ public sealed class RelationshipGraphTests
         await Assert.That(boxes.Select(box => box.Id).Distinct().Count()).IsEqualTo(boxes.Count);
     }
 
+    [Test]
+    public async Task Describe_Graph_ListsIdsAndSkipsInternalElements()
+    {
+        // Arrange
+        var graph = RelationshipGraph.Create(new RelationshipNode("wall", "wall", "Concrete", "Walls", "586648"),
+        [
+            new RelationshipLink(new RelationshipNode(1, "level", "L1", "Levels", "329"), "Level", "LevelId", RelationshipDirection.DependsOn),
+            new RelationshipLink(new RelationshipNode(2, "door", "Single", "Doors", "101"), "Insert", "FindInserts", RelationshipDirection.Affects),
+            new RelationshipLink(new RelationshipNode(3, "inner", "Element", "Element", "999", RelationshipNodeKind.Internal), "Dependent", "GetDependentElements", RelationshipDirection.Affects)
+        ]);
+
+        // Act
+        var description = RelationshipDescription.Describe(graph).Replace("\r\n", "\n");
+
+        // Assert
+        await Assert.That(description).IsEqualTo(
+            "Revit element: Walls \"Concrete\" (ID 586648)\n" +
+            "Depends on:\n- Level (1): Levels \"L1\" (ID 329)\n" +
+            "Elements that depend on it:\n- Insert (1): Doors \"Single\" (ID 101)\n");
+    }
+
+    [Test]
+    public async Task Describe_LargeGroup_SaysHowManyAreNotListed()
+    {
+        // Arrange
+        var graph = CreateGraph(60);
+
+        // Act
+        var description = RelationshipDescription.Describe(graph, graph.Groups[0].Nodes, "Dependent");
+
+        // Assert
+        await Assert.That(description.StartsWith("60 Revit elements: ")).IsTrue();
+        await Assert.That(description.Contains("and 10 more not listed")).IsTrue();
+        await Assert.That(description.Contains("Relation to Walls \"root\" (ID root): Dependent")).IsTrue();
+    }
+
     private static RelationshipGraph CreateGraph(int count)
     {
         var links = Enumerable.Range(0, count)

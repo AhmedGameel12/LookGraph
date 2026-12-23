@@ -27,4 +27,13 @@ An expanded group lists the first 30 elements. **Snoop** lists all of them.
 | Double-click or `Enter`  | Move the element to the center               |
 | Back                     | Return to the previous element               |
 
+## Ask an AI assistant about an element
+
+Drag a box into the message field of Autodesk Assistant, or select the box and choose **Copy for AI**. The text names the elements by id, so the assistant can find them:
+
+- The central box describes the element with everything directly related to it.
+- Any other box describes its elements and their relation to the central element.
+
+LookGraph never changes the model. Any change is made by the assistant, so review it before you accept it.
+
 The graph covers one level around the element. It does not list the views and sheets that show it, and it does not predict what a deletion changes.

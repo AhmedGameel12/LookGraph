@@ -13,6 +13,7 @@
 // UNINTERRUPTED OR ERROR FREE.
 
 using System.Collections;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,7 @@ public sealed partial class RelationshipGraphViewModel(
     [NotifyCanExecuteChangedFor(nameof(SelectInModelCommand))]
     [NotifyCanExecuteChangedFor(nameof(ShowInModelCommand))]
     [NotifyCanExecuteChangedFor(nameof(SnoopCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CopyCommand))]
     public partial RelationshipBox? SelectedBox { get; set; }
 
     /// <summary>
@@ -97,6 +99,23 @@ public sealed partial class RelationshipGraphViewModel(
         {
             await CenterAsync(box);
         }
+    }
+
+    /// <summary>
+    ///     Describes the elements of the box for an AI assistant.
+    /// </summary>
+    /// <param name="box">The box to describe.</param>
+    /// <returns>The description, or <see langword="null" /> when the box holds no elements.</returns>
+    public string? Describe(RelationshipBox? box)
+    {
+        if (_graph is null || !HasElements(box))
+        {
+            return null;
+        }
+
+        return box!.Kind == RelationshipBoxKind.Root
+            ? RelationshipDescription.Describe(_graph)
+            : RelationshipDescription.Describe(_graph, box.Nodes, box.Relation);
     }
 
     [RelayCommand]
@@ -159,6 +178,21 @@ public sealed partial class RelationshipGraphViewModel(
             .Show<DecompositionSummaryPage>();
     }
 
+    [RelayCommand(CanExecute = nameof(HasElements))]
+    private void Copy(RelationshipBox? box)
+    {
+        try
+        {
+            Clipboard.SetDataObject(Describe(box)!);
+            notificationService.ShowSuccess("Copied", "Paste the elements into Autodesk Assistant or another AI chat");
+        }
+        catch (Exception exception)
+        {
+            // Another process can hold the clipboard
+            notificationService.ShowError("Failed to copy", exception);
+        }
+    }
+
     private async Task<bool> ExploreAsync(object element, bool keepExpanded = false)
     {
         var requestId = ++_requestId;
@@ -202,12 +236,12 @@ public sealed partial class RelationshipGraphViewModel(
 
     private static bool CanCenter(RelationshipBox? box)
     {
-        return box is { Elements.Count: 1, Kind: not RelationshipBoxKind.Root };
+        return box is { Nodes.Count: 1, Kind: not RelationshipBoxKind.Root };
     }
 
     private static bool HasElements(RelationshipBox? box)
     {
-        return box is { Elements.Count: > 0 };
+        return box is { Nodes.Count: > 0 };
     }
 
     private bool CanGoBack()

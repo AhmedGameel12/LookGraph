@@ -10,6 +10,7 @@ See an element together with everything directly related to it: what it depends 
 - In earlier Revit versions, use **Relationship graph** in the LookGraph ribbon menu.
 - Every box names the Revit API member that reported the relation.
 - Model elements come first, then views, then annotations. Elements Revit keeps for itself are grouped last.
+- Drag a box into Autodesk Assistant, or use **Copy for AI**, to ask about the elements by id.
 
 ## LookGraph
 

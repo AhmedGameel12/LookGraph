@@ -140,6 +140,8 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnBoxMouseDown" />
+            <EventSetter Event="PreviewMouseMove" Handler="OnBoxMouseMove" />
             <EventSetter Event="MouseDoubleClick" Handler="OnBoxDoubleClick" />
             <EventSetter Event="KeyDown" Handler="OnBoxKeyDown" />
         </Style>
@@ -168,6 +170,12 @@
                 Margin="0 0 0 8">
                 <Button Margin="0 0 8 0" Content="Back" Command="{Binding ViewModel.GoBackCommand}" />
                 <Button Content="Refresh" Command="{Binding ViewModel.RefreshCommand}" />
+                <TextBlock
+                    Margin="12 0 0 0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="Drag a box into Autodesk Assistant to ask about it" />
             </WrapPanel>
 
             <Border
@@ -186,6 +194,7 @@
                         <Button Margin="0 0 8 0" Content="Center here" Command="{Binding ViewModel.CenterCommand}" CommandParameter="{Binding ViewModel.SelectedBox}" />
                         <Button Margin="0 0 8 0" Content="Select" Command="{Binding ViewModel.SelectInModelCommand}" CommandParameter="{Binding ViewModel.SelectedBox}" />
                         <Button Margin="0 0 8 0" Content="Show in model" Command="{Binding ViewModel.ShowInModelCommand}" CommandParameter="{Binding ViewModel.SelectedBox}" />
+                        <Button Margin="0 0 8 0" Content="Copy for AI" Command="{Binding ViewModel.CopyCommand}" CommandParameter="{Binding ViewModel.SelectedBox}" />
                         <Button Content="Snoop" Command="{Binding ViewModel.SnoopCommand}" CommandParameter="{Binding ViewModel.SelectedBox}" />
                     </WrapPanel>
                 <StackPanel>

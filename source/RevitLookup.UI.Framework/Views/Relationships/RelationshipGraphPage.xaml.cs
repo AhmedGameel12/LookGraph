@@ -28,6 +28,7 @@ namespace RevitLookup.UI.Framework.Views.Relationships;
 public sealed partial class RelationshipGraphPage : INavigableView<RelationshipGraphViewModel>
 {
     private readonly INotificationService _notificationService;
+    private Point? _dragOrigin;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="RelationshipGraphPage" /> class.
@@ -49,6 +50,52 @@ public sealed partial class RelationshipGraphPage : INavigableView<RelationshipG
 
     /// <inheritdoc />
     public RelationshipGraphViewModel ViewModel { get; }
+
+    private void OnBoxMouseDown(object sender, MouseButtonEventArgs args)
+    {
+        // Clicks on the expand button belong to the button
+        _dragOrigin = IsInsideButton(args.OriginalSource) ? null : args.GetPosition(this);
+    }
+
+    private void OnBoxMouseMove(object sender, MouseEventArgs args)
+    {
+        if (_dragOrigin is not { } origin)
+        {
+            return;
+        }
+
+        if (args.LeftButton != MouseButtonState.Pressed)
+        {
+            _dragOrigin = null;
+            return;
+        }
+
+        var offset = args.GetPosition(this) - origin;
+        if (Math.Abs(offset.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(offset.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+
+        _dragOrigin = null;
+        args.Handled = true;
+
+        var element = (FrameworkElement)sender;
+        if (ViewModel.Describe((RelationshipBox)element.DataContext) is not { } description)
+        {
+            return;
+        }
+
+        try
+        {
+            // Plain text is what every chat accepts
+            DragDrop.DoDragDrop(element, new DataObject(DataFormats.UnicodeText, description), DragDropEffects.Copy);
+        }
+        catch (Exception exception)
+        {
+            _notificationService.ShowError("Failed to drag the element", exception);
+        }
+    }
 
     private void OnBoxDoubleClick(object sender, MouseButtonEventArgs args)
     {
