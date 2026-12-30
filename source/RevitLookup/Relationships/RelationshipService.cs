@@ -81,8 +81,8 @@ public sealed partial class RelationshipService : IRelationshipService
         var overridden = new List<Element>();
         foreach (var element in elements)
         {
-            var derived = DeriveIfcGuid(element);
-            var ifcGuid = ReadStoredIfcGuid(element) ?? derived;
+            var derived = IfcGuidReader.Derive(element);
+            var ifcGuid = IfcGuidReader.ReadStored(element) ?? derived;
             ifcGuids[element.UniqueId] = ifcGuid;
             if (ifcGuid != derived)
             {
@@ -97,7 +97,7 @@ public sealed partial class RelationshipService : IRelationshipService
             {
                 if (owners.TryGetValue(ifcGuids[element.UniqueId], out var owner) && owner != element.Id)
                 {
-                    ifcGuids[element.UniqueId] = DeriveIfcGuid(element);
+                    ifcGuids[element.UniqueId] = IfcGuidReader.Derive(element);
                 }
             }
         }
@@ -118,7 +118,7 @@ public sealed partial class RelationshipService : IRelationshipService
         var allElements = new LogicalOrFilter(new ElementIsElementTypeFilter(false), new ElementIsElementTypeFilter(true));
         foreach (var element in new FilteredElementCollector(document).WherePasses(allElements))
         {
-            var ifcGuid = ReadStoredIfcGuid(element) ?? DeriveIfcGuid(element);
+            var ifcGuid = IfcGuidReader.ReadStored(element) ?? IfcGuidReader.Derive(element);
             if (ifcGuids.Contains(ifcGuid) && (!owners.TryGetValue(ifcGuid, out var owner) || element.Id.Compare(owner) < 0))
             {
                 owners[ifcGuid] = element.Id;
@@ -126,23 +126,6 @@ public sealed partial class RelationshipService : IRelationshipService
         }
 
         return owners;
-    }
-
-    private static string? ReadStoredIfcGuid(Element element)
-    {
-        // The Revit IFC exporter ignores the stored identifier of curtain walls
-        if (element is Wall { CurtainGrid: not null })
-        {
-            return null;
-        }
-
-        var parameter = element.get_Parameter(element is ElementType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
-        return parameter?.AsString() is { } stored && IfcGuid.IsValid(stored) ? stored : null;
-    }
-
-    private static string DeriveIfcGuid(Element element)
-    {
-        return IfcGuid.Encode(ExportUtils.GetExportId(element.Document, element.Id));
     }
 
     [ExternalEvent(AllowDirectInvocation = true)]

@@ -42,7 +42,8 @@ public sealed class MockRelationshipService(INotificationService notificationSer
 
     private static readonly RelationshipIssue[] Issues =
     [
-        new("Highlighted elements are joined but do not intersect.", "Document.GetWarnings", [Links.First(static link => link.Relation == "Joined at end").Target])
+        new("Highlighted elements are joined but do not intersect.", "Document.GetWarnings", [Links.First(static link => link.Relation == "Joined at end").Target]),
+        new("Same IFC GUID as element 345131, which can happen when an element is copied. An IFC export gives it to one of them only.", "BuiltInParameter.IFC_GUID", [Links.First(static link => link.Relation == "Joined at end").Target])
     ];
 
     /// <summary>

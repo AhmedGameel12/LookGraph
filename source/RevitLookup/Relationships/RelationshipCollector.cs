@@ -150,7 +150,27 @@ public sealed class RelationshipCollector
             }
         });
 
+        Check("BuiltInParameter.IFC_GUID", CollectSharedIfcGuid);
         Check("Document.GetWarnings", CollectWarnings);
+    }
+
+    private void CollectSharedIfcGuid()
+    {
+        if (GetKind(_element) is RelationshipNodeKind.View or RelationshipNodeKind.Internal)
+        {
+            return;
+        }
+
+        var duplicates = IfcGuidReader.FindDuplicates(_element);
+        if (duplicates.Count > 0)
+        {
+            var ids = string.Join(", ", duplicates.Take(5).Select(static element => element.Id.ToString()));
+            var rest = duplicates.Count > 5 ? $" and {duplicates.Count - 5} more" : string.Empty;
+            _issues.Add(new RelationshipIssue(
+                $"Same IFC GUID as element {ids}{rest}, which can happen when an element is copied. An IFC export gives it to one of them only.",
+                _element is ElementType ? "BuiltInParameter.IFC_TYPE_GUID" : "BuiltInParameter.IFC_GUID",
+                duplicates.Select(static element => CreateNode(element)).ToArray()));
+        }
     }
 
     private void CollectWarnings()
