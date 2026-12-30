@@ -67,38 +67,81 @@ public sealed partial class RelationshipService : IRelationshipService
             throw new InvalidOperationException("The element no longer exists in the document");
         }
 
-        var ifcGuids = new Dictionary<string, string>(StringComparer.Ordinal);
-        var nodes = graph.Groups
+        // Views and the elements Revit keeps for itself never reach an IFC file
+        var elements = graph.Groups
             .SelectMany(static group => group.Nodes)
             .Concat(graph.Issues.SelectMany(static issue => issue.Nodes))
-            .Prepend(graph.Root);
+            .Prepend(graph.Root)
+            .Where(static node => node.Kind is not (RelationshipNodeKind.View or RelationshipNodeKind.Internal))
+            .Select(static node => node.Element)
+            .OfType<Element>()
+            .Where(static element => element.IsValidObject);
 
-        foreach (var node in nodes)
+        var ifcGuids = new Dictionary<string, string>(StringComparer.Ordinal);
+        var overridden = new List<Element>();
+        foreach (var element in elements)
         {
-            // Views and the elements Revit keeps for itself never reach an IFC file
-            if (node.Kind is RelationshipNodeKind.View or RelationshipNodeKind.Internal || node.Element is not Element { IsValidObject: true } element)
+            var derived = DeriveIfcGuid(element);
+            var ifcGuid = ReadStoredIfcGuid(element) ?? derived;
+            ifcGuids[element.UniqueId] = ifcGuid;
+            if (ifcGuid != derived)
             {
-                continue;
+                overridden.Add(element);
             }
+        }
 
-            ifcGuids[node.Key] = GetIfcGuid(element);
+        if (overridden.Count > 0)
+        {
+            var owners = FindIfcGuidOwners(root.Document, new HashSet<string>(overridden.Select(element => ifcGuids[element.UniqueId]), StringComparer.Ordinal));
+            foreach (var element in overridden)
+            {
+                if (owners.TryGetValue(ifcGuids[element.UniqueId], out var owner) && owner != element.Id)
+                {
+                    ifcGuids[element.UniqueId] = DeriveIfcGuid(element);
+                }
+            }
         }
 
         return new RelationshipExportContext(root.Document.Title, root.Document.Application.VersionNumber, ifcGuids);
     }
 
-    private static string GetIfcGuid(Element element)
+    /// <summary>
+    ///     Finds the element that keeps each identifier when several elements claim it.
+    /// </summary>
+    /// <remarks>
+    ///     A copied element keeps the stored identifier of its original. The IFC exporter gives it to the element it exports first
+    ///     and derives a new one for the others. The oldest element is taken as the first.
+    /// </remarks>
+    private static Dictionary<string, ElementId> FindIfcGuidOwners(Document document, HashSet<string> ifcGuids)
     {
-        // Same order as the Revit IFC exporter: the stored identifier, except for curtain walls, then the one derived from the element
-        if (element is not Wall { CurtainGrid: not null })
+        var owners = new Dictionary<string, ElementId>(StringComparer.Ordinal);
+        var allElements = new LogicalOrFilter(new ElementIsElementTypeFilter(false), new ElementIsElementTypeFilter(true));
+        foreach (var element in new FilteredElementCollector(document).WherePasses(allElements))
         {
-            var parameter = element.get_Parameter(element is ElementType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
-            if (parameter?.AsString() is { } stored && IfcGuid.IsValid(stored))
+            var ifcGuid = ReadStoredIfcGuid(element) ?? DeriveIfcGuid(element);
+            if (ifcGuids.Contains(ifcGuid) && (!owners.TryGetValue(ifcGuid, out var owner) || element.Id.Compare(owner) < 0))
             {
-                return stored;
+                owners[ifcGuid] = element.Id;
             }
         }
 
+        return owners;
+    }
+
+    private static string? ReadStoredIfcGuid(Element element)
+    {
+        // The Revit IFC exporter ignores the stored identifier of curtain walls
+        if (element is Wall { CurtainGrid: not null })
+        {
+            return null;
+        }
+
+        var parameter = element.get_Parameter(element is ElementType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
+        return parameter?.AsString() is { } stored && IfcGuid.IsValid(stored) ? stored : null;
+    }
+
+    private static string DeriveIfcGuid(Element element)
+    {
         return IfcGuid.Encode(ExportUtils.GetExportId(element.Document, element.Id));
     }
 
