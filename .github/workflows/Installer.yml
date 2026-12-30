@@ -27,7 +27,7 @@ jobs:
         working-directory: "build"
         env:
           DOTNET_ENVIRONMENT: Production
-          Publish__Version: 2027.0.3
+          Publish__Version: 2027.0.4
 
       - name: Install and uninstall
         shell: pwsh

@@ -36,7 +36,7 @@ When the element has Revit warnings or broken relations, the graph lists them un
 | Every Revit warning that names the element                          | `Document.GetWarnings`                                       |
 | A hosted family, such as a door, without a host                     | `FamilyInstance.Host`                                        |
 | A tag that lost its element in a linked model                       | `IndependentTag.IsOrphaned`, `SpatialElementTag.IsOrphaned`  |
-| Another element with the same IFC GUID                              | `BuiltInParameter.IFC_GUID`, `BuiltInParameter.IFC_TYPE_GUID` |
+| Another element of the same category with the same IFC GUID         | `BuiltInParameter.IFC_GUID`, `BuiltInParameter.IFC_TYPE_GUID` |
 | A type, level, host, or other dependency that points to a missing element | The API member of the relation                         |
 
 An empty list means that none of these checks found a problem, not that the element is correct. The graph does not look for circular relations.
