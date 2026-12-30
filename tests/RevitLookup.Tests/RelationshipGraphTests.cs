@@ -192,7 +192,7 @@ public sealed class RelationshipGraphTests
         var description = RelationshipDescription.Describe(CreateGraphWithIssue()).Replace("\r\n", "\n");
 
         // Assert
-        await Assert.That(description.Contains("\nBROKEN RELATIONS\n- Not \"joined\" <&>\u0001\n  - with Walls \"joined\" (ID joined)\n")).IsTrue();
+        await Assert.That(description.Contains("\nISSUES\n- Not \"joined\" <&>\u0001\n  - with Walls \"joined\" (ID joined)\n")).IsTrue();
     }
 
     [Test]

@@ -110,7 +110,7 @@ public sealed record RelationshipGroup(
     IReadOnlyList<RelationshipNode> Nodes);
 
 /// <summary>
-///     Represents a broken relation of the central element.
+///     Represents a problem of the central element: a Revit warning or a broken relation.
 /// </summary>
 /// <param name="Message">What is wrong.</param>
 /// <param name="ApiSource">The API member that reported the problem.</param>
@@ -123,7 +123,7 @@ public sealed record RelationshipIssue(string Message, string ApiSource, IReadOn
 /// <param name="Root">The central element.</param>
 /// <param name="Groups">The related elements, grouped by relation and category.</param>
 /// <param name="FailedSources">The API members that failed, so that a missing relation is not mistaken for an absent one.</param>
-/// <param name="Issues">The broken relations of the central element.</param>
+/// <param name="Issues">The Revit warnings and broken relations of the central element.</param>
 public sealed record RelationshipGraph(
     RelationshipNode Root,
     IReadOnlyList<RelationshipGroup> Groups,
@@ -143,7 +143,7 @@ public sealed record RelationshipGraph(
     /// <param name="root">The central element.</param>
     /// <param name="links">The relations, ordered from the most specific to the most generic.</param>
     /// <param name="failedSources">The API members that failed.</param>
-    /// <param name="issues">The broken relations of the central element.</param>
+    /// <param name="issues">The Revit warnings and broken relations of the central element.</param>
     /// <returns>The graph.</returns>
     [Pure]
     public static RelationshipGraph Create(

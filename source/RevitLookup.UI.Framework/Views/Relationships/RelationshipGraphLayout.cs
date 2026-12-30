@@ -77,7 +77,7 @@ public sealed record RelationshipBox
     /// <summary>Gets a value indicating whether the box can be expanded into its elements.</summary>
     public bool IsExpandable { get; init; }
 
-    /// <summary>Gets a value indicating whether an element of the box takes part in a broken relation.</summary>
+    /// <summary>Gets a value indicating whether an element of the box takes part in an issue.</summary>
     public bool HasIssue { get; init; }
 
     /// <summary>Gets the label of the expand button.</summary>

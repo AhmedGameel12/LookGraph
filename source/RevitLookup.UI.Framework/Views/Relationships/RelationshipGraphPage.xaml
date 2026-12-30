@@ -199,7 +199,7 @@
                     <TextBlock
                         DockPanel.Dock="Top"
                         FontWeight="SemiBold"
-                        Text="{Binding ViewModel.Issues.Count, StringFormat='Broken relations ({0})'}" />
+                        Text="{Binding ViewModel.Issues.Count, StringFormat='Issues ({0})'}" />
                     <ScrollViewer
                         MaxHeight="120"
                         VerticalScrollBarVisibility="Auto">

@@ -71,14 +71,14 @@ public sealed partial class RelationshipGraphViewModel(
     public partial string Warning { get; private set; } = string.Empty;
 
     /// <summary>
-    ///     Gets the broken relations of the central element.
+    ///     Gets the Revit warnings and broken relations of the central element.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasIssues))]
     public partial IReadOnlyList<RelationshipIssue> Issues { get; private set; } = [];
 
     /// <summary>
-    ///     Gets a value indicating whether the central element has broken relations.
+    ///     Gets a value indicating whether the central element has issues.
     /// </summary>
     public bool HasIssues => Issues.Count > 0;
 

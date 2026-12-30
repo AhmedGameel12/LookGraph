@@ -78,7 +78,7 @@ public static class RelationshipDescription
             return;
         }
 
-        AppendTitle(builder, "BROKEN RELATIONS");
+        AppendTitle(builder, "ISSUES");
         foreach (var issue in issues)
         {
             builder.Append("- ").AppendLine(issue.Message);

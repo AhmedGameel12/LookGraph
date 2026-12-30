@@ -24,7 +24,7 @@ Windows may warn about an unknown publisher, because the installer is not signed
 - **Earlier versions**: choose **Relationship graph** in the LookGraph ribbon menu.
 - **LookGraph window**: right-click an element, or press `F9`.
 
-The graph also lists broken relations of the element, and **Export** saves it as JSON or GraphML with `UniqueId` and IFC GUID.
+The graph also lists the Revit warnings and broken relations of the element, and **Export** saves it as JSON or GraphML with `UniqueId` and IFC GUID.
 
 See [Relationship graph](wiki/Relationship-graph.md) for how to read it.
 

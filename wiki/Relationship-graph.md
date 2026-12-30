@@ -27,9 +27,9 @@ An expanded group lists the first 30 elements. **Snoop** lists all of them.
 | Double-click or `Enter`  | Move the element to the center               |
 | Back                     | Return to the previous element               |
 
-## Find broken relations
+## Find issues
 
-When the element has broken relations, the graph lists them at the top and outlines the elements involved. **Show in model** selects them.
+When the element has Revit warnings or broken relations, the graph lists them under **Issues** and outlines the elements involved. **Show in model** selects them.
 
 | Reported                                                            | Source                                                       |
 |---------------------------------------------------------------------|--------------------------------------------------------------|
@@ -49,7 +49,9 @@ An empty list means that none of these checks found a problem, not that the elem
 
 Each element has its `uniqueId`, `ifcGuid`, `elementId`, category, name, and kind. Each edge points from the dependent element to the element it depends on; joins have no direction, so JSON marks them with `directed: false` and GraphML with `mutual`. `schemaVersion` changes when the structure does.
 
-Use `ifcGuid` to find an element in an IFC file. It is the stored IFC GUID, or the one the Revit IFC exporter derives from the element. Not every element or relation reaches an IFC file, and the exporter gives some objects another GUID, for example when it splits walls by level, so a missing match is not always an error. A model opened from IFC has new Revit elements with new `uniqueId` values.
+Use `ifcGuid` to find an element in an IFC file. It is the stored IFC GUID, or the one the Revit IFC exporter derives from the element. Not every element or relation reaches an IFC file, and the exporter gives some objects another GUID, for example when it splits walls by level, so a missing match is not always an error. A copied element can keep the stored IFC GUID of its original. The exporter then gives the shared value to one of them only.
+
+A model opened from IFC has new Revit elements with new `uniqueId` values.
 
 ## Ask an AI assistant about an element
 
