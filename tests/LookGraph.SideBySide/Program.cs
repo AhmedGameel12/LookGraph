@@ -104,7 +104,15 @@ internal static class Program
                 Link("Generic 200mm", "Walls", 14, "Joined at end", "LocationCurve.ElementsAtJoin", RelationshipDirection.Mutual)
             };
 
-            return Task.FromResult(RelationshipGraph.Create(new RelationshipNode(element, "root", "Generic 200mm", "Walls", "345120"), links));
+            return Task.FromResult(RelationshipGraph.Create(new RelationshipNode(element, "root", "Generic 200mm", "Walls", "345120"), links, issues:
+            [
+                new RelationshipIssue("Highlighted elements are joined but do not intersect.", "Document.GetWarnings", [links[^1].Target])
+            ]));
+        }
+
+        public Task<RelationshipExportContext> PrepareExportAsync(RelationshipGraph graph)
+        {
+            return Task.FromResult(new RelationshipExportContext("Sample", "2027", new Dictionary<string, string>()));
         }
 
         public Task SelectAsync(IReadOnlyList<object> elements)

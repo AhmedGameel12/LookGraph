@@ -41,6 +41,7 @@ public static class RelationshipDescription
         AppendTitle(builder, "ELEMENT");
         builder.AppendLine(Describe(graph.Root));
 
+        AppendIssues(builder, graph.Issues);
         AppendGroups(builder, graph, "THIS ELEMENT DEPENDS ON", RelationshipDirection.DependsOn);
         AppendGroups(builder, graph, "JOINED WITH THIS ELEMENT", RelationshipDirection.Mutual);
         AppendGroups(builder, graph, "DEPENDS ON THIS ELEMENT", RelationshipDirection.Affects);
@@ -68,6 +69,29 @@ public static class RelationshipDescription
         builder.Append("- ").Append(relation).Append(": ").AppendLine(Describe(graph.Root));
 
         return builder.ToString();
+    }
+
+    private static void AppendIssues(StringBuilder builder, IReadOnlyList<RelationshipIssue> issues)
+    {
+        if (issues.Count == 0)
+        {
+            return;
+        }
+
+        AppendTitle(builder, "ISSUES");
+        foreach (var issue in issues)
+        {
+            builder.Append("- ").AppendLine(issue.Message);
+            foreach (var node in issue.Nodes.Take(MaxElements))
+            {
+                builder.Append("  - with ").AppendLine(Describe(node));
+            }
+
+            if (issue.Nodes.Count > MaxElements)
+            {
+                builder.AppendLine($"  - with {issue.Nodes.Count - MaxElements} more elements not listed");
+            }
+        }
     }
 
     private static void AppendGroups(StringBuilder builder, RelationshipGraph graph, string title, RelationshipDirection direction)

@@ -27,6 +27,33 @@ An expanded group lists the first 30 elements. **Snoop** lists all of them.
 | Double-click or `Enter`  | Move the element to the center               |
 | Back                     | Return to the previous element               |
 
+## Find issues
+
+When the element has Revit warnings or broken relations, the graph lists them under **Issues** and outlines the elements involved. **Show in model** selects them.
+
+| Reported                                                            | Source                                                       |
+|---------------------------------------------------------------------|--------------------------------------------------------------|
+| Every Revit warning that names the element                          | `Document.GetWarnings`                                       |
+| A hosted family, such as a door, without a host                     | `FamilyInstance.Host`                                        |
+| A tag that lost its element in a linked model                       | `IndependentTag.IsOrphaned`, `SpatialElementTag.IsOrphaned`  |
+| Another element with the same IFC GUID                              | `BuiltInParameter.IFC_GUID`, `BuiltInParameter.IFC_TYPE_GUID` |
+| A type, level, host, or other dependency that points to a missing element | The API member of the relation                         |
+
+An empty list means that none of these checks found a problem, not that the element is correct. The graph does not look for circular relations.
+
+## Export the graph
+
+**Export** saves the element and its direct relations, including the elements a collapsed group hides.
+
+- **JSON** for scripts and checks.
+- **GraphML** for graph editors such as yEd and Gephi.
+
+Each element has its `uniqueId`, `ifcGuid`, `elementId`, category, name, and kind. Each edge points from the dependent element to the element it depends on; joins have no direction, so JSON marks them with `directed: false` and GraphML with `mutual`. `schemaVersion` changes when the structure does.
+
+Use `ifcGuid` to find an element in an IFC file. It is the stored IFC GUID, or the one the Revit IFC exporter derives from the element. Not every element or relation reaches an IFC file, and the exporter gives some objects another GUID, for example when it splits walls by level, so a missing match is not always an error. A copied element can keep the stored IFC GUID of its original. The exporter gives the shared value to the element it exports first and another value to the rest. LookGraph takes the element with the lowest ID as the first.
+
+A model opened from IFC has new Revit elements with new `uniqueId` values.
+
 ## Ask an AI assistant about an element
 
 Drag a box into the message field of Autodesk Assistant, which attaches it as a text file, or select the box and choose **Copy for AI**. The text names the elements by id, so the assistant can find them.

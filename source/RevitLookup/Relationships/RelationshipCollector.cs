@@ -26,6 +26,7 @@ public sealed class RelationshipCollector
     private readonly Document _document;
     private readonly Element _element;
     private readonly List<string> _failedSources = [];
+    private readonly List<RelationshipIssue> _issues = [];
     private readonly List<RelationshipLink> _links = [];
 
     private RelationshipCollector(Element element)
@@ -50,7 +51,9 @@ public sealed class RelationshipCollector
         collector.CollectContent();
         collector.Add("Dependent", "Element.GetDependentElements", RelationshipDirection.Affects, () => element.GetDependentElements(null));
 
-        return RelationshipGraph.Create(CreateNode(element), collector._links, collector._failedSources);
+        collector.CollectIssues();
+
+        return RelationshipGraph.Create(CreateNode(element), collector._links, collector._failedSources, collector._issues);
     }
 
     private void CollectDependencies()
@@ -119,6 +122,94 @@ public sealed class RelationshipCollector
         }
     }
 
+    private void CollectIssues()
+    {
+        Check("FamilyInstance.Host", () =>
+        {
+            // Only this placement always needs a host, for any other placement a missing host can be intended
+            if (_element is FamilyInstance { Host: null, SuperComponent: null, Symbol.Family.FamilyPlacementType: FamilyPlacementType.OneLevelBasedHosted })
+            {
+                _issues.Add(new RelationshipIssue("The family needs a host, but the element has none", "FamilyInstance.Host", []));
+            }
+        });
+
+        // Revit reports a tag as orphaned only when it lost an element of a linked model
+        Check("IndependentTag.IsOrphaned", () =>
+        {
+            if (_element is IndependentTag { IsOrphaned: true })
+            {
+                _issues.Add(new RelationshipIssue("The tagged element of the linked model no longer exists", "IndependentTag.IsOrphaned", []));
+            }
+        });
+
+        Check("SpatialElementTag.IsOrphaned", () =>
+        {
+            if (_element is SpatialElementTag { IsOrphaned: true })
+            {
+                _issues.Add(new RelationshipIssue("The tagged element of the linked model no longer exists", "SpatialElementTag.IsOrphaned", []));
+            }
+        });
+
+        Check("BuiltInParameter.IFC_GUID", CollectSharedIfcGuid);
+        Check("Document.GetWarnings", CollectWarnings);
+    }
+
+    private void CollectSharedIfcGuid()
+    {
+        if (GetKind(_element) is RelationshipNodeKind.View or RelationshipNodeKind.Internal)
+        {
+            return;
+        }
+
+        var duplicates = IfcGuidReader.FindDuplicates(_element);
+        if (duplicates.Count > 0)
+        {
+            var ids = string.Join(", ", duplicates.Take(5).Select(static element => element.Id.ToString()));
+            var rest = duplicates.Count > 5 ? $" and {duplicates.Count - 5} more" : string.Empty;
+            _issues.Add(new RelationshipIssue(
+                $"Same IFC GUID as element {ids}{rest}, which can happen when an element is copied. An IFC export gives it to one of them only.",
+                _element is ElementType ? "BuiltInParameter.IFC_TYPE_GUID" : "BuiltInParameter.IFC_GUID",
+                duplicates.Select(static element => CreateNode(element)).ToArray()));
+        }
+    }
+
+    private void CollectWarnings()
+    {
+        foreach (var warning in _document.GetWarnings())
+        {
+            using (warning)
+            {
+                var elementIds = warning.GetFailingElements().Concat(warning.GetAdditionalElements()).Distinct().ToArray();
+                if (!elementIds.Contains(_element.Id))
+                {
+                    continue;
+                }
+
+                var nodes = elementIds
+                    .Where(elementId => elementId != _element.Id)
+                    .Select(elementId => _document.GetElement(elementId))
+                    .Where(static element => element is not null)
+                    .Select(static element => CreateNode(element))
+                    .ToArray();
+
+                _issues.Add(new RelationshipIssue(warning.GetDescriptionText(), "Document.GetWarnings", nodes));
+            }
+        }
+    }
+
+    private void Check(string apiSource, Action check)
+    {
+        try
+        {
+            check();
+        }
+        catch (Exception)
+        {
+            // An unreadable check must not pass for a healthy element, the graph reports it
+            _failedSources.Add(apiSource);
+        }
+    }
+
     private void Add(string relation, string apiSource, RelationshipDirection direction, Func<IEnumerable<ElementId>> resolver)
     {
         try
@@ -128,6 +219,11 @@ public sealed class RelationshipCollector
                 if (_document.GetElement(elementId) is { } target)
                 {
                     _links.Add(new RelationshipLink(CreateNode(target), relation, apiSource, direction));
+                }
+                else if (direction == RelationshipDirection.DependsOn && elementId.Compare(ElementId.InvalidElementId) > 0)
+                {
+                    // Negative ids are built into Revit and have no element
+                    _issues.Add(new RelationshipIssue($"{relation} points to element {elementId}, which does not exist", apiSource, []));
                 }
             }
         }

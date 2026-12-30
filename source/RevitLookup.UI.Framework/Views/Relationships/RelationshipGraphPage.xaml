@@ -7,6 +7,7 @@
     xmlns:ui="http://lookupengine.com/xaml"
     xmlns:converters="clr-namespace:RevitLookup.UI.Framework.Converters"
     xmlns:controls="clr-namespace:RevitLookup.UI.Framework.Controls"
+    xmlns:abstractions="clr-namespace:RevitLookup.Abstractions.Relationships;assembly=LookGraph.Abstractions"
     xmlns:relationships="clr-namespace:RevitLookup.UI.Framework.Views.Relationships"
     mc:Ignorable="d"
     d:DesignHeight="500"
@@ -125,6 +126,12 @@
                                 <Setter TargetName="Box" Property="Background" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
+                            <DataTrigger
+                                Binding="{Binding HasIssue}"
+                                Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                            </DataTrigger>
                             <Trigger
                                 Property="IsMouseOver"
                                 Value="True">
@@ -169,7 +176,8 @@
                 DockPanel.Dock="Top"
                 Margin="0 0 0 8">
                 <Button Margin="0 0 8 0" Content="Back" Command="{Binding ViewModel.GoBackCommand}" />
-                <Button Content="Refresh" Command="{Binding ViewModel.RefreshCommand}" />
+                <Button Margin="0 0 8 0" Content="Refresh" Command="{Binding ViewModel.RefreshCommand}" />
+                <Button Content="Export" Command="{Binding ViewModel.ExportCommand}" />
                 <TextBlock
                     Margin="12 0 0 0"
                     VerticalAlignment="Center"
@@ -177,6 +185,59 @@
                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                     Text="Drag a box into Autodesk Assistant to ask about it" />
             </WrapPanel>
+
+            <Border
+                DockPanel.Dock="Top"
+                Margin="0 0 0 8"
+                Padding="12 8"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Visibility="{Binding ViewModel.HasIssues, Converter={x:Static converters:VisibilityConverters.CollapsedWhenFalse}}">
+                <DockPanel>
+                    <TextBlock
+                        DockPanel.Dock="Top"
+                        FontWeight="SemiBold"
+                        Text="{Binding ViewModel.Issues.Count, StringFormat='Issues ({0})'}" />
+                    <ScrollViewer
+                        MaxHeight="120"
+                        VerticalScrollBarVisibility="Auto">
+                        <ItemsControl
+                            Focusable="False"
+                            ItemsSource="{Binding ViewModel.Issues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate
+                                    DataType="{x:Type abstractions:RelationshipIssue}">
+                                    <DockPanel
+                                        Margin="0 6 0 0">
+                                        <Button
+                                            DockPanel.Dock="Right"
+                                            Margin="12 0 0 0"
+                                            VerticalAlignment="Center"
+                                            Content="Show in model"
+                                            Command="{Binding DataContext.ViewModel.ShowIssueCommand,
+                                                RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                                            CommandParameter="{Binding}" />
+                                        <StackPanel
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontSize="12"
+                                                Text="{Binding Message, Mode=OneTime}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                FontFamily="Consolas"
+                                                FontSize="12"
+                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                Text="{Binding ApiSource, Mode=OneTime}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
 
             <Border
                 DockPanel.Dock="Bottom"

@@ -110,12 +110,25 @@ public sealed record RelationshipGroup(
     IReadOnlyList<RelationshipNode> Nodes);
 
 /// <summary>
+///     Represents a problem of the central element: a Revit warning or a broken relation.
+/// </summary>
+/// <param name="Message">What is wrong.</param>
+/// <param name="ApiSource">The API member that reported the problem.</param>
+/// <param name="Nodes">The other elements involved. They are not necessarily part of the graph.</param>
+public sealed record RelationshipIssue(string Message, string ApiSource, IReadOnlyList<RelationshipNode> Nodes);
+
+/// <summary>
 ///     Represents an element together with everything directly related to it.
 /// </summary>
 /// <param name="Root">The central element.</param>
 /// <param name="Groups">The related elements, grouped by relation and category.</param>
 /// <param name="FailedSources">The API members that failed, so that a missing relation is not mistaken for an absent one.</param>
-public sealed record RelationshipGraph(RelationshipNode Root, IReadOnlyList<RelationshipGroup> Groups, IReadOnlyList<string> FailedSources)
+/// <param name="Issues">The Revit warnings and broken relations of the central element.</param>
+public sealed record RelationshipGraph(
+    RelationshipNode Root,
+    IReadOnlyList<RelationshipGroup> Groups,
+    IReadOnlyList<string> FailedSources,
+    IReadOnlyList<RelationshipIssue> Issues)
 {
     private const string InternalCategory = "Internal elements";
 
@@ -130,9 +143,14 @@ public sealed record RelationshipGraph(RelationshipNode Root, IReadOnlyList<Rela
     /// <param name="root">The central element.</param>
     /// <param name="links">The relations, ordered from the most specific to the most generic.</param>
     /// <param name="failedSources">The API members that failed.</param>
+    /// <param name="issues">The Revit warnings and broken relations of the central element.</param>
     /// <returns>The graph.</returns>
     [Pure]
-    public static RelationshipGraph Create(RelationshipNode root, IEnumerable<RelationshipLink> links, IReadOnlyList<string>? failedSources = null)
+    public static RelationshipGraph Create(
+        RelationshipNode root,
+        IEnumerable<RelationshipLink> links,
+        IReadOnlyList<string>? failedSources = null,
+        IReadOnlyList<RelationshipIssue>? issues = null)
     {
         var visited = new HashSet<string>(StringComparer.Ordinal) { root.Key };
         var groups = links
@@ -148,7 +166,7 @@ public sealed record RelationshipGraph(RelationshipNode Root, IReadOnlyList<Rela
                 group.Select(static link => link.Target).ToArray()))
             .ToArray();
 
-        return new RelationshipGraph(root, groups, failedSources ?? []);
+        return new RelationshipGraph(root, groups, failedSources ?? [], issues ?? []);
     }
 
     private static string GetGroupCategory(RelationshipNode node)

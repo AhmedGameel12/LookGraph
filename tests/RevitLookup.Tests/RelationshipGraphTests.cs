@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Xml.Linq;
 using RevitLookup.Abstractions.Relationships;
 using RevitLookup.UI.Framework.Views.Relationships;
 
@@ -167,6 +169,99 @@ public sealed class RelationshipGraphTests
 
         // Assert
         await Assert.That(name).IsEqualTo("_Room_ Separation_Lines_ (2) 12.txt");
+    }
+
+    [Test]
+    public async Task Arrange_Issue_MarksRootAndInvolvedBoxesOnly()
+    {
+        // Arrange
+        var graph = CreateGraphWithIssue();
+
+        // Act
+        var layout = RelationshipGraphLayout.Arrange(graph, new HashSet<string>());
+
+        // Assert
+        var marked = string.Join(", ", layout.Boxes.Where(box => box.HasIssue).Select(box => box.Title));
+        await Assert.That(marked).IsEqualTo("root, joined");
+    }
+
+    [Test]
+    public async Task Describe_Issue_ListsMessageAndInvolvedElements()
+    {
+        // Act
+        var description = RelationshipDescription.Describe(CreateGraphWithIssue()).Replace("\r\n", "\n");
+
+        // Assert
+        await Assert.That(description.Contains("\nISSUES\n- Not \"joined\" <&>\u0001\n  - with Walls \"joined\" (ID joined)\n")).IsTrue();
+    }
+
+    [Test]
+    public async Task Write_Json_EdgesPointToDependency()
+    {
+        // Act
+        var json = RelationshipExport.Write(CreateGraphWithIssue(), ExportContext, RelationshipExportFormat.Json, DateTimeOffset.FromUnixTimeSeconds(0));
+
+        // Assert
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var edges = root.GetProperty("edges").EnumerateArray()
+            .Select(edge => $"{edge.GetProperty("from")}>{edge.GetProperty("to")}:{edge.GetProperty("directed")}")
+            .ToArray();
+
+        await Assert.That(string.Join(", ", edges)).IsEqualTo("root>level:True, root>joined:False, door>root:True");
+        await Assert.That(root.GetProperty("schemaVersion").GetInt32()).IsEqualTo(1);
+        await Assert.That(root.GetProperty("exportedAt").GetString()).IsEqualTo("1970-01-01T00:00:00Z");
+        await Assert.That(root.GetProperty("nodes")[0].GetProperty("ifcGuid").GetString()).IsEqualTo("0000000000000000000000");
+        await Assert.That(root.GetProperty("nodes")[1].TryGetProperty("ifcGuid", out _)).IsFalse();
+        await Assert.That(root.GetProperty("issues")[0].GetProperty("elements")[0].GetString()).IsEqualTo("joined");
+    }
+
+    [Test]
+    public async Task Write_GraphMl_IsValidAndEveryEdgeHasItsNodes()
+    {
+        // Act
+        var xml = XDocument.Parse(RelationshipExport.Write(CreateGraphWithIssue(), ExportContext, RelationshipExportFormat.GraphMl, DateTimeOffset.FromUnixTimeSeconds(0)));
+
+        // Assert
+        var ns = xml.Root!.Name.Namespace;
+        var ids = xml.Descendants(ns + "node").Select(node => node.Attribute("id")!.Value).ToArray();
+        var ends = xml.Descendants(ns + "edge").SelectMany(edge => new[] { edge.Attribute("source")!.Value, edge.Attribute("target")!.Value });
+        var keys = xml.Descendants(ns + "key").Select(key => key.Attribute("id")!.Value).ToArray();
+
+        await Assert.That(ids.Length).IsEqualTo(4);
+        await Assert.That(ends.All(ids.Contains)).IsTrue();
+        await Assert.That(keys.Distinct().Count()).IsEqualTo(keys.Length);
+        await Assert.That(xml.Descendants(ns + "data").All(data => keys.Contains(data.Attribute("key")!.Value))).IsTrue();
+        await Assert.That(xml.Descendants(ns + "data").Count(data => data.Attribute("key")!.Value == "mutual" && data.Value == "true")).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("00000000-0000-0000-0000-000000000000", "0000000000000000000000")]
+    [Arguments("ffffffff-ffff-ffff-ffff-ffffffffffff", "3$$$$$$$$$$$$$$$$$$$$$")]
+    [Arguments("6f9619ff-8b86-d011-b42d-00c04fc964ff", "1lbXd$YuRG4RGj0C1FoMJ$")]
+    public async Task Encode_Guid_MatchesIfcExporter(string guid, string expected)
+    {
+        // Act
+        var encoded = IfcGuid.Encode(Guid.Parse(guid));
+
+        // Assert
+        await Assert.That(encoded).IsEqualTo(expected);
+        await Assert.That(IfcGuid.IsValid(encoded)).IsTrue();
+        await Assert.That(IfcGuid.IsValid(guid)).IsFalse();
+    }
+
+    private static readonly RelationshipExportContext ExportContext =
+        new("Sample", "2027", new Dictionary<string, string> { ["root"] = "0000000000000000000000" });
+
+    private static RelationshipGraph CreateGraphWithIssue()
+    {
+        var joined = CreateNode("joined", "Walls");
+        return RelationshipGraph.Create(Root,
+        [
+            new RelationshipLink(CreateNode("level", "Levels"), "Level", "LevelId", RelationshipDirection.DependsOn),
+            new RelationshipLink(joined, "Joined geometry", "GetJoinedElements", RelationshipDirection.Mutual),
+            new RelationshipLink(CreateNode("door", "Doors"), "Insert", "FindInserts", RelationshipDirection.Affects)
+        ], issues: [new RelationshipIssue("Not \"joined\" <&>\u0001", "GetWarnings", [joined])]);
     }
 
     private static RelationshipGraph CreateGraph(int count)

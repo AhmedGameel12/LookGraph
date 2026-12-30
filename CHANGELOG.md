@@ -10,6 +10,8 @@ See an element together with everything directly related to it: what it depends 
 - In earlier Revit versions, use **Relationship graph** in the LookGraph ribbon menu.
 - Every box names the Revit API member that reported the relation.
 - Model elements come first, then views, then annotations. Elements Revit keeps for itself are grouped last.
+- **Issues** lists the problems of the element and outlines the elements involved: Revit warnings, hosted families without a host, tags that lost a linked element, elements that share an IFC GUID, and references to missing elements.
+- **Export** saves the graph as JSON or GraphML, with the `UniqueId` and IFC GUID of the elements.
 - Drag a box into Autodesk Assistant, or use **Copy for AI**, to ask about the elements by id.
 
 ## LookGraph
