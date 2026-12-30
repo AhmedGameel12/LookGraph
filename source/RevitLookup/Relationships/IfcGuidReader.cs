@@ -52,27 +52,44 @@ internal static class IfcGuidReader
     }
 
     /// <summary>
-    ///     Finds the other elements of the same category that claim the identifier of the element.
+    ///     Finds the other elements that claim the identifier of the element.
     /// </summary>
-    /// <remarks>
-    ///     A copy keeps the category of its original, which limits the search.
-    ///     The identifiers are compared here, because a parameter filter misses elements that store nothing.
-    /// </remarks>
     /// <param name="element">The element to compare with.</param>
     /// <returns>The elements with the same identifier.</returns>
     [Pure]
     public static IReadOnlyList<Element> FindDuplicates(Element element)
     {
-        if (element.Category is not { } category)
+        var derived = Derive(element);
+        var ifcGuid = ReadStored(element) ?? derived;
+        var isType = element is ElementType;
+        var parameterId = new ElementId(isType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
+#if REVIT2023_OR_GREATER
+        var rule = ParameterFilterRuleFactory.CreateEqualsRule(parameterId, ifcGuid);
+#else
+        var rule = ParameterFilterRuleFactory.CreateEqualsRule(parameterId, ifcGuid, true);
+#endif
+
+        // The rule can ignore the case, but the case is a part of the identifier
+        var duplicates = new FilteredElementCollector(element.Document)
+            .WherePasses(new ElementIsElementTypeFilter(!isType))
+            .WherePasses(new ElementParameterFilter(rule))
+            .Where(other => other.Id != element.Id && ReadStored(other) == ifcGuid)
+            .ToList();
+
+        if (ifcGuid != derived)
         {
-            return [];
+            // The identifier came from elsewhere. Its original can store nothing, and then only the derived identifier reveals it.
+            // No filter can compare that, so this slow search is limited to elements with a foreign identifier.
+            var original = new FilteredElementCollector(element.Document)
+                .WherePasses(new ElementIsElementTypeFilter(!isType))
+                .FirstOrDefault(other => Derive(other) == ifcGuid && ReadStored(other) is null);
+
+            if (original is not null)
+            {
+                duplicates.Insert(0, original);
+            }
         }
 
-        var ifcGuid = ReadStored(element) ?? Derive(element);
-        return new FilteredElementCollector(element.Document)
-            .WherePasses(new ElementCategoryFilter(category.Id))
-            .WherePasses(new ElementIsElementTypeFilter(element is not ElementType))
-            .Where(other => other.Id != element.Id && (ReadStored(other) ?? Derive(other)) == ifcGuid)
-            .ToArray();
+        return duplicates;
     }
 }
