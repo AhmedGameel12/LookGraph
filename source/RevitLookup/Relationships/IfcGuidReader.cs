@@ -52,14 +52,15 @@ internal static class IfcGuidReader
     }
 
     /// <summary>
-    ///     Finds the other elements that store the identifier of the element.
+    ///     Finds the other elements that claim the identifier of the element.
     /// </summary>
     /// <param name="element">The element to compare with.</param>
     /// <returns>The elements with the same identifier.</returns>
     [Pure]
     public static IReadOnlyList<Element> FindDuplicates(Element element)
     {
-        var ifcGuid = ReadStored(element) ?? Derive(element);
+        var derived = Derive(element);
+        var ifcGuid = ReadStored(element) ?? derived;
         var isType = element is ElementType;
         var parameterId = new ElementId(isType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
 #if REVIT2023_OR_GREATER
@@ -69,10 +70,26 @@ internal static class IfcGuidReader
 #endif
 
         // The rule can ignore the case, but the case is a part of the identifier
-        return new FilteredElementCollector(element.Document)
+        var duplicates = new FilteredElementCollector(element.Document)
             .WherePasses(new ElementIsElementTypeFilter(!isType))
             .WherePasses(new ElementParameterFilter(rule))
             .Where(other => other.Id != element.Id && ReadStored(other) == ifcGuid)
-            .ToArray();
+            .ToList();
+
+        if (ifcGuid != derived)
+        {
+            // The identifier came from elsewhere. Its original can store nothing, and then only the derived identifier reveals it.
+            // No filter can compare that, so this slow search is limited to elements with a foreign identifier.
+            var original = new FilteredElementCollector(element.Document)
+                .WherePasses(new ElementIsElementTypeFilter(!isType))
+                .FirstOrDefault(other => Derive(other) == ifcGuid && ReadStored(other) is null);
+
+            if (original is not null)
+            {
+                duplicates.Insert(0, original);
+            }
+        }
+
+        return duplicates;
     }
 }
