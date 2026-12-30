@@ -8,7 +8,7 @@ Right-click an element and see everything directly related to it: what it depend
 
 ![The relationship graph of a wall](brand/screenshots/relationship-graph.png)
 
-> **Early version.** Tested on Revit 2027. The code also builds for Revit 2021 to 2026, but nobody has tested it there yet.
+> **Early version.** Tested on Revit 2027. The code also builds for Revit 2021 to 2026.
 
 ## Install
 
