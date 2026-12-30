@@ -40,6 +40,11 @@ public sealed class MockRelationshipService(INotificationService notificationSer
         .. CreateLinks(CreateNodes("Linear", "Dimensions", 345501, 2, RelationshipNodeKind.Annotation), "Dependent", "Element.GetDependentElements", RelationshipDirection.Affects)
     ];
 
+    private static readonly RelationshipIssue[] Issues =
+    [
+        new("Highlighted elements are joined but do not intersect.", "Document.GetWarnings", [Links.First(static link => link.Relation == "Joined at end").Target])
+    ];
+
     /// <summary>
     ///     Gets the element the Playground opens the graph with.
     /// </summary>
@@ -50,7 +55,7 @@ public sealed class MockRelationshipService(INotificationService notificationSer
     {
         if (element.Equals(Wall.Element))
         {
-            return Task.FromResult(RelationshipGraph.Create(Wall, Links));
+            return Task.FromResult(RelationshipGraph.Create(Wall, Links, issues: Issues));
         }
 
         var root = Links.First(link => link.Target.Element.Equals(element));
@@ -62,6 +67,13 @@ public sealed class MockRelationshipService(INotificationService notificationSer
         };
 
         return Task.FromResult(RelationshipGraph.Create(root.Target, [root with { Target = Wall, Direction = direction }], ["Sample.FailedMember"]));
+    }
+
+    /// <inheritdoc />
+    public Task<RelationshipExportContext> PrepareExportAsync(RelationshipGraph graph)
+    {
+        var ifcGuids = new Dictionary<string, string> { [graph.Root.Key] = IfcGuid.Encode(Guid.Empty) };
+        return Task.FromResult(new RelationshipExportContext("Sample building", "2027", ifcGuids));
     }
 
     /// <inheritdoc />

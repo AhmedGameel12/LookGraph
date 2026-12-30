@@ -13,10 +13,12 @@
 // UNINTERRUPTED OR ERROR FREE.
 
 using System.Collections;
+using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 using RevitLookup.Abstractions.Presentation;
 using RevitLookup.Abstractions.Relationships;
 using RevitLookup.UI.Framework.Views.Decomposition;
@@ -67,6 +69,18 @@ public sealed partial class RelationshipGraphViewModel(
     /// </summary>
     [ObservableProperty]
     public partial string Warning { get; private set; } = string.Empty;
+
+    /// <summary>
+    ///     Gets the broken relations of the central element.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIssues))]
+    public partial IReadOnlyList<RelationshipIssue> Issues { get; private set; } = [];
+
+    /// <summary>
+    ///     Gets a value indicating whether the central element has broken relations.
+    /// </summary>
+    public bool HasIssues => Issues.Count > 0;
 
     /// <summary>
     ///     Explores the element as the starting point of a new history.
@@ -158,6 +172,19 @@ public sealed partial class RelationshipGraphViewModel(
         }
     }
 
+    [RelayCommand]
+    private Task ExportAsync()
+    {
+        return _graph is null ? Task.CompletedTask : RunAsync("Failed to export the graph", () => ExportAsync(_graph));
+    }
+
+    [RelayCommand]
+    private Task ShowIssueAsync(RelationshipIssue issue)
+    {
+        object[] elements = [_graph!.Root.Element, .. issue.Nodes.Select(static node => node.Element)];
+        return RunAsync("Failed to show elements", () => relationshipService.ShowAsync(elements));
+    }
+
     [RelayCommand(CanExecute = nameof(HasElements))]
     private Task SelectInModelAsync(RelationshipBox? box)
     {
@@ -193,6 +220,34 @@ public sealed partial class RelationshipGraphViewModel(
         CopyText(description, "Copied instead", "That window does not accept the drag. Click its message field and press Ctrl+V");
     }
 
+    private async Task ExportAsync(RelationshipGraph graph)
+    {
+        var dialog = new SaveFileDialog
+        {
+            FileName = $"LookGraph {graph.Root.Id}",
+            Filter = "JSON (*.json)|*.json|GraphML for yEd and Gephi (*.graphml)|*.graphml",
+            DefaultExt = ".json",
+            AddExtension = true
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        // The extension wins, because a typed name can differ from the selected filter
+        var format = Path.GetExtension(dialog.FileName).ToLowerInvariant() switch
+        {
+            ".json" => RelationshipExportFormat.Json,
+            ".graphml" => RelationshipExportFormat.GraphMl,
+            _ => dialog.FilterIndex == 2 ? RelationshipExportFormat.GraphMl : RelationshipExportFormat.Json
+        };
+
+        var context = await relationshipService.PrepareExportAsync(graph);
+        File.WriteAllText(dialog.FileName, RelationshipExport.Write(graph, context, format, DateTimeOffset.Now));
+        notificationService.ShowSuccess("Graph exported", dialog.FileName);
+    }
+
     private void CopyText(string text, string title, string message)
     {
         try
@@ -225,6 +280,7 @@ public sealed partial class RelationshipGraphViewModel(
         }
 
         _graph = graph;
+        Issues = graph.Issues;
         Warning = graph.FailedSources.Count == 0 ? string.Empty : $"Could not read: {string.Join(", ", graph.FailedSources)}";
         Arrange("root");
         return true;

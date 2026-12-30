@@ -30,6 +30,12 @@ public sealed partial class RelationshipService : IRelationshipService
     }
 
     /// <inheritdoc />
+    public async Task<RelationshipExportContext> PrepareExportAsync(RelationshipGraph graph)
+    {
+        return await ReadExportContextAsyncEvent.RaiseAsync(graph);
+    }
+
+    /// <inheritdoc />
     public async Task SelectAsync(IReadOnlyList<object> elements)
     {
         await SelectElementsAsyncEvent.RaiseAsync(elements);
@@ -50,6 +56,50 @@ public sealed partial class RelationshipService : IRelationshipService
         }
 
         return RelationshipCollector.Collect(element);
+    }
+
+    [ExternalEvent(AllowDirectInvocation = true)]
+    private static RelationshipExportContext ReadExportContext(RelationshipGraph graph)
+    {
+        var root = (Element)graph.Root.Element;
+        if (!root.IsValidObject)
+        {
+            throw new InvalidOperationException("The element no longer exists in the document");
+        }
+
+        var ifcGuids = new Dictionary<string, string>(StringComparer.Ordinal);
+        var nodes = graph.Groups
+            .SelectMany(static group => group.Nodes)
+            .Concat(graph.Issues.SelectMany(static issue => issue.Nodes))
+            .Prepend(graph.Root);
+
+        foreach (var node in nodes)
+        {
+            // Views and the elements Revit keeps for itself never reach an IFC file
+            if (node.Kind is RelationshipNodeKind.View or RelationshipNodeKind.Internal || node.Element is not Element { IsValidObject: true } element)
+            {
+                continue;
+            }
+
+            ifcGuids[node.Key] = GetIfcGuid(element);
+        }
+
+        return new RelationshipExportContext(root.Document.Title, root.Document.Application.VersionNumber, ifcGuids);
+    }
+
+    private static string GetIfcGuid(Element element)
+    {
+        // Same order as the Revit IFC exporter: the stored identifier, except for curtain walls, then the one derived from the element
+        if (element is not Wall { CurtainGrid: not null })
+        {
+            var parameter = element.get_Parameter(element is ElementType ? BuiltInParameter.IFC_TYPE_GUID : BuiltInParameter.IFC_GUID);
+            if (parameter?.AsString() is { } stored && IfcGuid.IsValid(stored))
+            {
+                return stored;
+            }
+        }
+
+        return IfcGuid.Encode(ExportUtils.GetExportId(element.Document, element.Id));
     }
 
     [ExternalEvent(AllowDirectInvocation = true)]

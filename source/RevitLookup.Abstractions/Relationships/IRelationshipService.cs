@@ -27,6 +27,13 @@ public interface IRelationshipService
     Task<RelationshipGraph> ExploreAsync(object element);
 
     /// <summary>
+    ///     Reads what an export needs besides the graph itself.
+    /// </summary>
+    /// <param name="graph">The graph to export.</param>
+    /// <returns>The model and the IFC identifiers of its elements.</returns>
+    Task<RelationshipExportContext> PrepareExportAsync(RelationshipGraph graph);
+
+    /// <summary>
     ///     Selects the elements in the model.
     /// </summary>
     /// <param name="elements">The elements to select.</param>

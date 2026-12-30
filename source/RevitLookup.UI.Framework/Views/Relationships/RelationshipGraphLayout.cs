@@ -77,6 +77,9 @@ public sealed record RelationshipBox
     /// <summary>Gets a value indicating whether the box can be expanded into its elements.</summary>
     public bool IsExpandable { get; init; }
 
+    /// <summary>Gets a value indicating whether an element of the box takes part in a broken relation.</summary>
+    public bool HasIssue { get; init; }
+
     /// <summary>Gets the label of the expand button.</summary>
     public string ExpandLabel { get; init; } = string.Empty;
 
@@ -123,9 +126,11 @@ public sealed class RelationshipGraphLayout
 
     private readonly List<RelationshipBox> _boxes = [];
     private readonly List<RelationshipConnector> _connectors = [];
+    private readonly HashSet<string> _issueKeys;
 
-    private RelationshipGraphLayout()
+    private RelationshipGraphLayout(RelationshipGraph graph)
     {
+        _issueKeys = new HashSet<string>(graph.Issues.SelectMany(static issue => issue.Nodes).Select(static node => node.Key), StringComparer.Ordinal);
     }
 
     /// <summary>Gets the positioned boxes.</summary>
@@ -149,7 +154,7 @@ public sealed class RelationshipGraphLayout
     [Pure]
     public static RelationshipGraphLayout Arrange(RelationshipGraph graph, ISet<string> expandedGroups)
     {
-        var layout = new RelationshipGraphLayout();
+        var layout = new RelationshipGraphLayout(graph);
         var root = new RelationshipBox
         {
             Id = "root",
@@ -160,6 +165,7 @@ public sealed class RelationshipGraphLayout
             ApiSource = string.Empty,
             Nodes = [graph.Root],
             Relation = string.Empty,
+            HasIssue = graph.Issues.Count > 0,
             X = CenterColumn,
             Y = Margin,
             Width = BoxWidth,
@@ -228,7 +234,7 @@ public sealed class RelationshipGraphLayout
         return y;
     }
 
-    private static RelationshipBox CreateGroupBox(RelationshipGroup group, bool isExpanded, double x, double y)
+    private RelationshipBox CreateGroupBox(RelationshipGroup group, bool isExpanded, double x, double y)
     {
         var isSingle = group.Nodes.Count == 1;
         return new RelationshipBox
@@ -243,6 +249,7 @@ public sealed class RelationshipGraphLayout
             ApiSource = group.ApiSource,
             Nodes = group.Nodes,
             Relation = group.Relation,
+            HasIssue = HasIssue(group.Nodes),
             IsExpandable = !isSingle,
             ExpandLabel = isExpanded ? "\u2212" : "+",
             X = x,
@@ -252,7 +259,7 @@ public sealed class RelationshipGraphLayout
         };
     }
 
-    private static RelationshipBox CreateChildBox(
+    private RelationshipBox CreateChildBox(
         string id,
         RelationshipBoxKind kind,
         string title,
@@ -272,11 +279,17 @@ public sealed class RelationshipGraphLayout
             ApiSource = group.ApiSource,
             Nodes = nodes,
             Relation = group.Relation,
+            HasIssue = HasIssue(kind == RelationshipBoxKind.Overflow ? group.Nodes.Skip(MaxChildren) : nodes),
             X = x + ChildIndent,
             Y = y,
             Width = BoxWidth - ChildIndent,
             Height = ChildHeight
         };
+    }
+
+    private bool HasIssue(IEnumerable<RelationshipNode> nodes)
+    {
+        return _issueKeys.Count > 0 && nodes.Any(node => _issueKeys.Contains(node.Key));
     }
 
     private static RelationshipConnector CreateArrow(double startX, double startY, double endX, double endY)
